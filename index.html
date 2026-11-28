@@ -20,7 +20,7 @@
   html{ scroll-behavior:smooth; }
   @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
   body{
-    margin:0; padding-bottom:118px;
+    margin:0; padding-bottom:140px;
     background: radial-gradient(1100px 480px at 50% -120px, rgba(212,175,55,.07), transparent 60%), linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
     background-attachment: fixed; color:var(--ink);
     font-family:"EB Garamond", Georgia, "Times New Roman", serif; font-size:1.16rem; line-height:1.62; -webkit-font-smoothing:antialiased;
@@ -39,6 +39,23 @@
   .trailer-frame video{ display:block; width:100%; height:auto; aspect-ratio:16/9; background:#000; }
   .trailer-caption{ text-align:center; color:var(--ink-soft); font-size:1rem; margin:.75rem 0 0; }
   .trailer-actions{ display:flex; gap:.7rem; justify-content:center; align-items:center; flex-wrap:wrap; margin-top:1rem; }
+  /* Film reel — the daisy-chain player: one film ends, the next begins */
+  .reel{ margin:1.8rem 0 1.8rem; }
+  .reel-frame{ border:1px solid var(--gold-soft); border-radius:8px; overflow:hidden; background:#000; line-height:0; }
+  .reel-frame video{ display:block; width:100%; height:auto; aspect-ratio:16/9; background:#000; opacity:1; transition:opacity .6s ease; }
+  .reel-frame video.fading{ opacity:0; }
+  @media (prefers-reduced-motion: reduce){ .reel-frame video{ transition:none; } }
+  .reel-now{ text-align:center; margin:.85rem 0 0; }
+  .reel-title{ font-family:"Cormorant Garamond",Georgia,serif; color:var(--gold); font-weight:700; font-size:1.25rem; margin:0; line-height:1.3; }
+  .reel-status{ color:var(--ink-soft); font-style:italic; font-size:1rem; margin:.2rem 0 0; min-height:1.5em; }
+  .reel-controls{ display:flex; gap:.6rem; justify-content:center; align-items:center; flex-wrap:wrap; margin-top:.8rem; }
+  .reel-list{ list-style:none; margin:1rem 0 0; padding:0; border-top:1px solid var(--line-soft); }
+  .reel-list li{ border-bottom:1px solid var(--line-soft); }
+  .reel-list button{ appearance:none; background:none; border:none; width:100%; display:flex; gap:1rem; align-items:baseline; padding:.55rem .25rem; color:var(--ink); font-family:inherit; font-size:1.02rem; text-align:left; cursor:pointer; }
+  .reel-list button:hover,.reel-list button:focus-visible{ color:var(--gold); }
+  .reel-list button .reel-num{ flex:0 0 4.6rem; font-variant:small-caps; letter-spacing:.06em; color:var(--gold-soft); font-size:.95rem; white-space:nowrap; }
+  .reel-list li.current button{ color:var(--gold); }
+  .reel-list li.current button .reel-num::after{ content:" ♪"; }
   .enter-btn{ appearance:none; display:inline-block; border:1px solid var(--gold-soft); background:var(--gold); color:#171208; font-family:"Cormorant Garamond",Georgia,serif; font-weight:700; letter-spacing:.06em; font-size:1.12rem; border-radius:999px; padding:.7rem 1.5rem; cursor:pointer; text-decoration:none; }
   .enter-btn:hover{ filter:brightness(1.08); }
   .download-link{ color:var(--gold-soft); font-size:1rem; }
@@ -115,7 +132,7 @@
   .dock-progress.show{ display:block; } .dock-progress i{ display:block; height:100%; width:0%; background:var(--gold); }
   .top-link{ display:block; text-align:center; margin-top:3rem; color:var(--gold-soft); text-decoration:none; font-variant:small-caps; letter-spacing:.12em; font-size:1rem; }
   a:focus-visible, button:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
-  @media (max-width:620px){ .two-scripts{grid-template-columns:1fr;} body{font-size:1.1rem; padding-bottom:150px;} .house{padding:2rem 1.1rem 1.5rem;} h1{font-size:1.9rem;} h2{font-size:1.28rem;} .toc-num{flex-basis:4.4rem;} .cast-name{flex-basis:5.2rem;} .track-table td:nth-child(2){white-space:normal;} .timeline .t{flex-basis:5rem;} }
+  @media (max-width:620px){ .two-scripts{grid-template-columns:1fr;} body{font-size:1.1rem; padding-bottom:195px;} .house{padding:2rem 1.1rem 1.5rem;} h1{font-size:1.9rem;} h2{font-size:1.28rem;} .toc-num{flex-basis:4.4rem;} .cast-name{flex-basis:5.2rem;} .track-table td:nth-child(2){white-space:normal;} .timeline .t{flex-basis:5rem;} }
   @media print{ body{background:#fff;color:#111;font-size:11.5pt;padding-bottom:0;} #progress,.toc,.top-link,.dock,.play-btn,.trailer-frame,.trailer-actions{display:none !important;} h1,h2,.note-panel h3,.script-card h4{color:#111;} strong{color:#111;} h2+p,p.stage{color:#444;} .note-panel,.script-card,.lyrics{background:#fff;border-color:#bbb;} hr,h2{border-color:#bbb;} }
 </style>
 </head>
@@ -138,9 +155,33 @@
 </div>
 <p class="trailer-caption">Poppet sings her opening aria as a film — painted worlds, real hands, and the Clockwork Girl at the threshold. The styles change because <em>she</em> changes worlds.</p>
 <div class="trailer-actions">
-<a class="enter-btn" href="#programme-start">Enter the programme ↓</a>
+<button class="enter-btn" type="button" data-play-all>▶ Play All the Films</button>
+<a class="enter-btn" href="#programme-start" style="background:transparent;color:var(--gold)">Enter the programme ↓</a>
 <a class="download-link" href="velvet-door-final-web.mp4" download="the-velvet-door-film.mp4">Download the film</a>
 </div>
+</section>
+
+<section class="reel" id="films" aria-label="The films — play them all, one after another">
+<p class="trailer-label">The Films</p>
+<p class="trailer-line">Just the films, back to back — when one ends, the next begins on its own. No reading required.</p>
+<div class="reel-frame">
+<video id="reelVideo" src="velvet-door-final-web.mp4" controls playsinline preload="metadata" poster="trailer-poster.jpg" aria-label="The films, playing in series">
+<p>Your browser can&rsquo;t play the films inline — start with <a href="velvet-door-final-web.mp4">The Velvet Door film</a> instead.</p>
+</video>
+</div>
+<div class="reel-now" aria-live="polite">
+<p class="reel-title" id="reelTitle">Film 1 of 2 — The Velvet Door</p>
+<p class="reel-status" id="reelStatus">Ready when you are. Tap Play All the Films and the reel runs itself.</p>
+</div>
+<div class="reel-controls">
+<button class="play-btn secondary" id="btnReelPrev" type="button">← Previous film</button>
+<button class="play-btn" id="btnReelToggle" type="button">▶ Play All the Films</button>
+<button class="play-btn secondary" id="btnReelNext" type="button">Next film →</button>
+</div>
+<ol class="reel-list" id="reelList">
+<li class="current"><button type="button" data-reel-index="0"><span class="reel-num">Film 1</span><span>The Velvet Door — the trailer. Poppet sings her opening aria as a film (3:50).</span></button></li>
+<li><button type="button" data-reel-index="1"><span class="reel-num">Film 2</span><span>The Ice Garden — the shadow part first, then the rewind to the carving, then her stone.</span></button></li>
+</ol>
 </section>
 
 <section class="note-panel" id="programme-start" style="scroll-margin-top:1.2rem" aria-label="Two scripts">
@@ -308,7 +349,6 @@ a truth, a dance, a secret sung,<br>
 a piece paid from the soul.</p>
 <p class="stage"><em>(She opens the wardrobe — and FALLS. The white room turns upside down into a garden.)</em></p>
 <h2 id="scene-j2">SCENE J2 — DRINK ME (ALICE IN WONDERLAND)</h2>
-<div class="trailer-frame"> <video id="madhouseVideo" controls preload="metadata" playsinline aria-label="The Madhouse Circus — the film"> <source src="madhouse-circus-film.mp4" type="video/mp4"> <p>Your browser can&rsquo;t play the film inline — <a href="madhouse-circus-film.mp4">open The Madhouse Circus film</a> instead.</p> </video> </div> <p class="trailer-caption"><strong>The Madhouse Circus</strong> — the film. Wonderland is a circus now, and Arachne runs it: the tea party, the Caterpillar&rsquo;s rings, the wee bunny, the Queen and her boys, the elephants, the Walrus — and the mirror at the end. A waltz, going into dissonant disrepair.</p>
 <p><em>A tea table set for no occasion. A mushroom, enormous, with smoke curling off it in the shape of doorways. POPPET lands in a heap of skirts.</em></p>
 <p><strong>POPPET:</strong><br>
 I've been falling all my life.<br>
@@ -938,18 +978,8 @@ The doll was practice. This was <em>proof</em>.<br>
 Take me home, love. I'm — through.</p>
 <hr>
 <h2 id="scene-7">SCENE 7 — FINALE (THE REPAIR, THE CRUMBLING, THE PORTAL)</h2>
-<p>♪ <strong>The Mending</strong> — the finale, in full (2:21), right here. No app, no sign-in:</p>
-<p><audio id="mendingAudio" controls preload="metadata" src="the-mending.mp3" style="width:100%;max-width:520px;display:block;"></audio></p>
-<p><a class="play-btn secondary" href="the-mending.mp3">Open the MP3</a></p>
-<script>
-(function(){
-  var m=document.getElementById('mendingAudio'); if(!m) return;
-  var others=[document.getElementById('ariaAudio'),document.getElementById('scoreAudio')];
-  m.addEventListener('play',function(){ others.forEach(function(o){ if(o && !o.paused) o.pause(); }); });
-  others.forEach(function(o){ if(o) o.addEventListener('play',function(){ if(!m.paused) m.pause(); }); });
-})();
-</script>
-<div class="trailer-frame"> <video id="mendingVideo" controls preload="metadata" playsinline aria-label="The Mending — the film"> <source src="the-mending-video-v9.mp4" type="video/mp4"> <p>Your browser can&rsquo;t play the film inline — <a href="the-mending-video-v9.mp4">open The Mending film</a> instead.</p> </video> </div> <p class="trailer-caption"><strong>The Mending</strong> — the film. The Phantom comes through the broken window, and the Clockwork Girl mends him as he has always mended her.</p> <p><em>After the kiss. POPPET lifts her — HER, her own body, empty of song for the moment — and sets the piece she died holding into the place it was always meant to go. The girl who carried her home brings her home: Poppet's hands do the mending, quick and certain and gentle. He kneels with his own hands beneath hers — lending steadiness, not direction; this repair is not his to make. Halfway through a verse, her humming catches, smooths, comes clean — from her own throat, in her own body, the essence home again.</em></p>
+<p><a class="play-btn" href="https://suno.com/s/5nTrqo5QNPWg1ACp" target="_blank" rel="noopener">♪ Hear the Finale on Suno — The Mending</a></p>
+<p><em>After the kiss. POPPET lifts her — HER, her own body, empty of song for the moment — and sets the piece she died holding into the place it was always meant to go. The girl who carried her home brings her home: Poppet's hands do the mending, quick and certain and gentle. He kneels with his own hands beneath hers — lending steadiness, not direction; this repair is not his to make. Halfway through a verse, her humming catches, smooths, comes clean — from her own throat, in her own body, the essence home again.</em></p>
 <p class="stage"><em>(The key that winds them is a girl. Like the key that spins on the Clockwork Girl&rsquo;s back — big, ornate, proud — Poppet is the key, metaphorically: she is what turns the lovers into each other. The gift they are given, a life together in a borrowed body, comes through her hands. She winds them, and they go.)</em></p>
 <p><strong>HER:</strong><br>
 That's — oh. That's the note. That's <em>mine</em>.<br>
@@ -1049,6 +1079,7 @@ Yours won't come. Have no fear.</p>
     </div>
     <div class="dock-controls">
       <button class="dock-btn primary" id="btnToggle" type="button">▶ Begin the Aria</button>
+      <button class="dock-btn" id="btnFilms" type="button">▶ All Films</button>
       <button class="dock-btn" id="btnAria" type="button" aria-pressed="false">Aria</button>
       <button class="dock-btn" id="btnScore" type="button" aria-pressed="false">Score</button>
       <button class="dock-btn" id="btnFollow" type="button" aria-pressed="false" title="Music follows your reading">Follow reading: Off</button>
@@ -1171,6 +1202,147 @@ Yours won't come. Have no fear.</p>
     trailer.addEventListener('play',function(){
       if(enabled && !userPaused) btnToggle.click();
     });
+  }
+  // --- Film reel (daisy-chain playlist) ---
+  // One player, a list of films. When a film ends, the player fades to
+  // black, swaps in the next film in the series, fades back in and plays
+  // it — no second tap needed. Nothing is stitched into one heavy file,
+  // so phones load one short film at a time. If a film in the list can't
+  // load in this edition, the reel says so and moves on to the next one
+  // rather than stalling. Like the trailer, the reel and the music dock
+  // never play at once: starting one pauses the other.
+  var FILMS=[
+    { title:'The Velvet Door', src:'velvet-door-final-web.mp4', poster:'trailer-poster.jpg', note:'The trailer — Poppet sings her opening aria as a film.' },
+    { title:'The Ice Garden', src:'ice-garden-film-assembly-v5-web.mp4', poster:'', note:'The shadow part first, then the rewind to the carving, then her stone.' }
+  ];
+  var reel=document.getElementById('reelVideo');
+  var reelTitle=document.getElementById('reelTitle'), reelStatus=document.getElementById('reelStatus');
+  var btnReelToggle=document.getElementById('btnReelToggle'), btnReelPrev=document.getElementById('btnReelPrev'), btnReelNext=document.getElementById('btnReelNext'), btnFilms=document.getElementById('btnFilms');
+  var reelItems=Array.prototype.slice.call(document.querySelectorAll('#reelList li'));
+  var reelIndex=0, reelStarted=false, reelAdvancing=false, reelFailed={}, reelAwaiting=false, reelPreloaded={};
+  var reduceMotion=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function renderReel(statusText){
+    reelTitle.textContent='Film '+(reelIndex+1)+' of '+FILMS.length+' — '+FILMS[reelIndex].title;
+    if(statusText!=null) reelStatus.textContent=statusText;
+    reelItems.forEach(function(li,i){ li.classList.toggle('current', i===reelIndex); });
+    if(!reelStarted){ btnReelToggle.textContent='▶ Play All the Films'; }
+    else if(reelAwaiting){ btnReelToggle.textContent='▶ Continue to '+FILMS[reelIndex].title; }
+    else if(reelAdvancing){ btnReelToggle.textContent='⏸ Pause'; }
+    else if(reel.ended && reelIndex===FILMS.length-1){ btnReelToggle.textContent='↻ Play the Films Again'; }
+    else { btnReelToggle.textContent=reel.paused?'▶ Resume the Films':'⏸ Pause'; }
+  }
+  function tryPlayReel(){
+    var film=FILMS[reelIndex];
+    var pr=null;
+    try{ pr=reel.play(); }catch(e){ pr=null; }
+    if(pr && pr.catch){ pr.catch(function(err){
+      // Autoplay was refused (the handoff happened outside a tap): keep the
+      // next film loaded and cued, and turn the main button into the one
+      // obvious way on — “Continue to …”. A tap on the film itself works too.
+      if(err && err.name==='NotAllowedError' && reelStarted){ reelAwaiting=true; renderReel('“'+film.title+'” is loaded and ready — tap Continue, or tap the film, and it begins.'); }
+      else if(err && err.name!=='AbortError'){ renderReel('Tap play on the film to start “'+film.title+'.”'); }
+    }); }
+  }
+  var reelPreloader=null;
+  function preloadReelFilm(i){
+    if(i<0 || i>=FILMS.length || reelPreloaded[i]) return;
+    reelPreloaded[i]=true;
+    try{
+      if(!reelPreloader){
+        reelPreloader=document.createElement('video');
+        reelPreloader.preload='auto'; reelPreloader.muted=true; reelPreloader.setAttribute('playsinline','');
+        reelPreloader.setAttribute('aria-hidden','true'); reelPreloader.tabIndex=-1;
+        // Offscreen but NOT display:none: browsers skip fetching
+        // display:none media, so a hidden preloader left the next film
+        // unbuffered at the handoff and the chain stalled on a cold
+        // 12 MB fetch. A 1px transparent element is fetched for real.
+        reelPreloader.style.cssText='position:absolute;left:-10px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;';
+        document.body.appendChild(reelPreloader);
+      }
+      reelPreloader.src=FILMS[i].src;
+      reelPreloader.load();
+    }catch(e){}
+  }
+  function loadReelFilm(i, autoplay, statusText){
+    reelIndex=Math.max(0, Math.min(FILMS.length-1, i));
+    reelAwaiting=false;
+    var film=FILMS[reelIndex];
+    reel.src=film.src;
+    if(film.poster){ reel.poster=film.poster; } else { reel.removeAttribute('poster'); }
+    renderReel(statusText!=null?statusText:film.note);
+    if(autoplay){ tryPlayReel(); }
+    preloadReelFilm(reelIndex+1);
+  }
+  function advanceReel(){
+    if(reelAdvancing) return;
+    var next=reelIndex+1;
+    while(next<FILMS.length && reelFailed[next]) next++;
+    if(next>=FILMS.length){ renderReel('That\u2019s the last film — the reel is done. Tap Play the Films Again to run it from the top.'); return; }
+    reelAdvancing=true;
+    // Start the next film NOW, inside this 'ended' moment — asking the
+    // browser to play before any timer or fade delay gives the handoff its
+    // best chance of beginning on its own, with no tap needed. The fade is
+    // only the picture catching up: start dark, fade in once it is playing.
+    if(!reduceMotion) reel.classList.add('fading');
+    loadReelFilm(next, true, FILMS[next].note);
+    reelAdvancing=false;
+    if(!reduceMotion){ setTimeout(function(){ reel.classList.remove('fading'); }, 90); }
+  }
+  function startReel(fromTop){
+    reelStarted=true; reelFailed={};
+    if(enabled && !userPaused) btnToggle.click();
+    if(trailer && !trailer.paused) trailer.pause();
+    if(fromTop || (reel.ended && reelIndex===FILMS.length-1) || !reel.getAttribute('src')){ loadReelFilm(0, true); }
+    else { tryPlayReel(); renderReel(); }
+  }
+  if(reel){
+    reel.addEventListener('play',function(){
+      reelStarted=true; reelAwaiting=false; reelAdvancing=false;
+      if(enabled && !userPaused) btnToggle.click();
+      if(trailer && !trailer.paused) trailer.pause();
+      renderReel(FILMS[reelIndex].note);
+    });
+    reel.addEventListener('click',function(){ if(reelAwaiting){ reelAwaiting=false; tryPlayReel(); } });
+    reel.addEventListener('pause',function(){ renderReel(); });
+    reel.addEventListener('ended',function(){
+      renderReel();
+      if(reelIndex<FILMS.length-1){ advanceReel(); }
+      else { renderReel('That\u2019s the last film — the reel is done. Tap Play the Films Again to run it from the top.'); }
+    });
+    reel.addEventListener('error',function(){
+      if(!reelStarted) return;
+      reelAwaiting=false;
+      reelFailed[reelIndex]=true;
+      if(reelIndex<FILMS.length-1){ reelStatus.textContent='“'+FILMS[reelIndex].title+'” couldn\u2019t load — moving on to the next film…'; setTimeout(function(){ reelAdvancing=false; advanceReel(); }, 900); }
+      else { renderReel('“'+FILMS[reelIndex].title+'” couldn\u2019t load — that\u2019s the end of the reel for now.'); }
+    }, true);
+    btnReelToggle.addEventListener('click',function(){
+      if(reelAwaiting){ reelAwaiting=false; tryPlayReel(); return; }
+      if(!reelStarted || (reel.ended && reelIndex===FILMS.length-1)){ startReel(true); return; }
+      if(reel.paused){ startReel(false); } else { reel.pause(); }
+    });
+    btnReelPrev.addEventListener('click',function(){ reelStarted=true; reel.classList.remove('fading'); reelAdvancing=false; loadReelFilm(reelIndex-1, true); });
+    btnReelNext.addEventListener('click',function(){ reelStarted=true; reel.classList.remove('fading'); reelAdvancing=false; loadReelFilm(reelIndex+1, true); });
+    reelItems.forEach(function(li){
+      var b=li.querySelector('button');
+      if(b) b.addEventListener('click',function(){ reelStarted=true; loadReelFilm(parseInt(b.getAttribute('data-reel-index'),10), true); });
+    });
+    if(btnFilms){ btnFilms.addEventListener('click',function(){
+      document.getElementById('films').scrollIntoView({behavior: reduceMotion?'auto':'smooth', block:'start'});
+      startReel(true);
+    }); }
+    document.querySelectorAll('[data-play-all]').forEach(function(b){ b.addEventListener('click',function(){ startReel(true); }); });
+    [score,aria].forEach(function(el){ el.addEventListener('playing',function(){ if(reel && !reel.paused) reel.pause(); }); });
+    reel.addEventListener('timeupdate',function(){
+      // Near the end of a film, make sure the next one is buffering —
+      // the handoff at 'ended' then swaps to a warm file, not a cold one.
+      if(reel.duration && reel.duration-reel.currentTime<25) preloadReelFilm(reelIndex+1);
+    });
+    // Both films live in this page's own assets, so the chain needs
+    // nothing from outside: start buffering The Ice Garden right away,
+    // while Film 1 is still just sitting ready.
+    preloadReelFilm(1);
+    renderReel();
   }
   render();
 })();
