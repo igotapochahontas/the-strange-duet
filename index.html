@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<meta name="description" content="Elsewhere — The Strange Duet: the complete LIVE opera programme. Watch The Velvet Door music film first — the trailer at the top — then read the full stage script while the music plays: the opening aria, the canon main score, Act I Poppet's Journey and Act II The Strange Duet." />
+<meta name="description" content="Elsewhere — The Strange Duet: the complete LIVE opera programme — The Velvet Door music film, Poppet's opening aria, the canon main score, Act I Poppet's Journey and Act II The Strange Duet, with the full stage script." />
 <link rel="icon" href="data:," />
 <title>Elsewhere — The Strange Duet · Live Opera Programme</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -146,37 +146,39 @@
 
 <section class="trailer" aria-label="Trailer — The Velvet Door music film">
 <p class="trailer-label">The Trailer</p>
-<p class="trailer-line">The Velvet Door — the film, three minutes and fifty seconds. Watch her first.</p>
+<p class="trailer-line">The Velvet Door — the film, three minutes and fifty seconds. Poppet opens the evening.</p>
 <div class="trailer-frame">
 <video id="trailerVideo" controls playsinline preload="metadata" poster="trailer-poster.jpg" aria-label="The Velvet Door — music film trailer">
 <source src="velvet-door-final-web.mp4" type="video/mp4">
-<p>Your browser can&rsquo;t play the film inline — <a href="velvet-door-final-web.mp4">open The Velvet Door film</a> instead.</p>
+<p>Your browser can&rsquo;t play the film inline — <a href="velvet-door-final-web.mp4">The Velvet Door film</a> is here as a file.</p>
 </video>
 </div>
 <p class="trailer-caption">Poppet sings her opening aria as a film — painted worlds, real hands, and the Clockwork Girl at the threshold. The styles change because <em>she</em> changes worlds.</p>
 <div class="trailer-actions">
 <button class="enter-btn" type="button" data-play-all>▶ Play All the Films</button>
-<a class="enter-btn" href="#programme-start" style="background:transparent;color:var(--gold)">Enter the programme ↓</a>
+<button class="enter-btn" type="button" data-fullscreen="trailerVideo" style="background:transparent;color:var(--gold)">⛶ Full screen</button>
+<a class="enter-btn" href="#programme-start" style="background:transparent;color:var(--gold)">The programme below ↓</a>
 <a class="download-link" href="velvet-door-final-web.mp4" download="the-velvet-door-film.mp4">Download the film</a>
 </div>
 </section>
 
-<section class="reel" id="films" aria-label="The films — play them all, one after another">
+<section class="reel" id="films" aria-label="The films, one after another">
 <p class="trailer-label">The Films</p>
-<p class="trailer-line">Just the films, back to back — when one ends, the next begins on its own. No reading required.</p>
+<p class="trailer-line">Just the films, back to back — when one ends, the next begins on its own.</p>
 <div class="reel-frame">
 <video id="reelVideo" src="velvet-door-final-web.mp4" controls playsinline preload="metadata" poster="trailer-poster.jpg" aria-label="The films, playing in series">
-<p>Your browser can&rsquo;t play the films inline — start with <a href="velvet-door-final-web.mp4">The Velvet Door film</a> instead.</p>
+<p>Your browser can&rsquo;t play the films inline — <a href="velvet-door-final-web.mp4">The Velvet Door film</a> is here as a file.</p>
 </video>
 </div>
 <div class="reel-now" aria-live="polite">
 <p class="reel-title" id="reelTitle">Film 1 of 2 — The Velvet Door</p>
-<p class="reel-status" id="reelStatus">Ready when you are. Tap Play All the Films and the reel runs itself.</p>
+<p class="reel-status" id="reelStatus">The Velvet Door waits at the head of the reel, the Ice Garden after it.</p>
 </div>
 <div class="reel-controls">
 <button class="play-btn secondary" id="btnReelPrev" type="button">← Previous film</button>
 <button class="play-btn" id="btnReelToggle" type="button">▶ Play All the Films</button>
 <button class="play-btn secondary" id="btnReelNext" type="button">Next film →</button>
+<button class="play-btn secondary" type="button" data-fullscreen="reelVideo">⛶ Full screen</button>
 </div>
 <ol class="reel-list" id="reelList">
 <li class="current"><button type="button" data-reel-index="0"><span class="reel-num">Film 1</span><span>The Velvet Door — the trailer. Poppet sings her opening aria as a film (3:50).</span></button></li>
@@ -185,10 +187,10 @@
 </section>
 
 <section class="note-panel" id="programme-start" style="scroll-margin-top:1.2rem" aria-label="Two scripts">
-<h3>Two scripts — keep them separate</h3>
+<h3>Two scripts</h3>
 <div class="two-scripts">
   <div class="script-card this">
-    <span class="badge">You are reading this one</span>
+    <span class="badge">This programme</span>
     <h4>The Live Opera — Stage Script</h4>
     <p>Poppet is the <strong>star</strong>. Act I tells her journey in miniature — the Ward, Wonderland, the Ice Garden, and her arrival — and Act II, <em>The Strange Duet</em>, is the grand finale. Everything made on November 8 — <em>The Velvet Door</em> and the main score — belongs to <strong>this</strong> version.</p>
     <p>In the live billing, HER — the Clockwork Girl — is <strong>IRA</strong>. The door-sprite does not appear on stage; she <em>is</em> Ira. The libretto text keeps &ldquo;the Clockwork Girl&rdquo; as the house&rsquo;s label for her.</p>
@@ -202,14 +204,13 @@
 </div>
 </section>
 
-<section class="note-panel" aria-label="How to listen">
-<h3>Listen while you read</h3>
-<p>Tap <strong>Begin the Aria</strong> in the music bar below. <strong>The Velvet Door</strong> — Poppet&rsquo;s opening aria (3:50) — will play and loop as you read, so the aria stays with you through the whole programme. The canon main score (5:21) is still here when you want it: tap <strong>Score</strong> and it plays once through, without looping or taking back over. Switch at any time with the <strong>Score</strong> and <strong>Aria</strong> buttons, or pause everything.</p>
-<p style="color:var(--ink-soft)">Music has to start with a tap — phones won&rsquo;t let a page play sound on its own. After that first tap, the aria keeps playing unless you switch or pause it yourself.</p>
+<section class="note-panel" aria-label="The music alongside the programme">
+<h3>The music, alongside</h3>
+<p><strong>The Velvet Door</strong> — Poppet&rsquo;s opening aria (3:50) — is the music that stays with the programme, circling gently as the pages turn. The canon main score (5:21) rests alongside it in the bar below, heard once through at a time. Between the two, the evening&rsquo;s music is never far from the reading.</p>
 </section>
 
 <section class="qr-share" aria-label="Online edition">
-<p class="qr-caption">Showing someone this programme? Scan for the online edition — with the music.</p>
+<p class="qr-caption">The online edition — with the music</p>
 <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAgAAAQIAQMAAAC6V3tZAAAABlBMVEURERH////YdsArAAAEPElEQVR42u3dzarbMBCA0aHv/87tolCM50cuLSRjThaXNnacA9rkw5YUPz/9CgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKC1wmiet2OXk+7fer3v69/80fKK/+IT78ICAgICAgICAgICJrXtQjuLZGOlgWRj/7VlY0CAQEBAQEBAQEBwZZeuL6fGyHfLMhv5ijorqwXCAgICAgICAgICLb3whAL14/MJ+gFAgICAgICAgICglf2QpcD5b2GaOY46AUCAgICAgICAgKCF/RCnmUQUcyJHn7/l/lg/gIBAQEBAQEBAQHB9l4oj/6Xv8P3GgUCAgICAgICAgKC7++Fw7qraQWk48NLD19GgYCAgICAgICAgGBFL0S1PuotCp4cGjoi14RRICAgICAgICAgINjSC9FvqdCtlTR8vLu4XiAgICAgICAgICBY1wvdAkflFs/lnm754sfuMAoEBAQEBAQEBAQEK3qhi4hjGpSPKnWPNukFAgICAgICAgICgnW9kH/wx7jSUXlL4nirIn/cKBAQEBAQEBAQEBCs6IV5tnJ5aGiNXAqeRyIgICAgICAgICBY2gvdJIUyEIZ1VqPaDDo8j0RAQEBAQEBAQECwuRduP/WPv/9j3A86V0Y0Oz4bBQICAgICAgICAoLv74Xy3sHxnHlVpdsXlRc0CgQEBAQEBAQEBATf3wvRPzIUp/sOQz6UyyvpBQICAgICAgICAoJdvdA9fdQlw5O924YG0QsEBAQEBAQEBAQEi3ohx8K8rXN3qahWTxp2eTYKBAQEBAQEBAQEBN/fC91iqrka8jllNcS4B7ReICAgICAgICAgIFjUC10p5BDoJil0/zZ/gYCAgICAgICAgOAFvTCviRrVDYVhu7eHyWAUCAgICAgICAgICFb0QjTTk+e4mLdvKG9GhOeRCAgICAgICAgICDb3QnfacWe3WxSU36IXCAgICAgICAgICNb1QrdZ83F/5zkfuqkQeoGAgICAgICAgIBgSy+UaxkNW7BFupuQIyJ/Rf5Go0BAQEBAQEBAQECwqxeiWQq1vNHwj+smGQUCAgICAgICAgKC7++FP/8dftsfF1Mqr3l9P9xfICAgICAgICAgIFjYC92rPD+a2xDHdrCeKgEBAQEBAQEBAcHGXnhSE8PRY1Z01zQKBAQEBAQEBAQEBCt6oZv7fDu/64juUaVuXoNeICAgICAgICAgINjVC7kLot+FreyCebvnsF8bAQEBAQEBAQEBwYt6Yd5D4XpyNE8flefrBQICAgICAgICAoLX9EL3Zrmn2/CmXiAgICAgICAgICDY2wsP92J4MtM5+lnPeoGAgICAgICAgIBgXS8MR4eOmLdyjmYZJb1AQEBAQEBAQEBAsKgXPvUiICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHiL4Bdzy/sy4WcBlQAAAABJRU5ErkJggg==" alt="QR code linking to the online edition of The Strange Duet programme" width="164" height="164">
 <p class="qr-url"><a href="https://igotapochahontas.github.io/the-strange-duet/">igotapochahontas.github.io/the-strange-duet</a></p>
 </section>
@@ -257,7 +258,7 @@
 <h2 id="velvet-door">OPENING ARIA — THE VELVET DOOR</h2>
 <p><em>Poppet&rsquo;s aria. Her first introduction — the audience meets her the way she enters every world: through a door, on her own terms, key in her hand. Sung before Act I, as the house lights fall.</em></p>
 <p><button class="play-btn" data-play-aria type="button">▶ Play The Velvet Door</button> <button class="play-btn secondary" data-play-score type="button">Play the Score instead</button> <a class="play-btn secondary" href="the-velvet-door-fixed.mp3">Open the MP3</a></p>
-<p><strong>About the song (November 8, 2026):</strong> Words by Chris — the canonical lyric sheet below, in his own edited text. Music generated by Chris on Suno (gothic-pop / orchestral-electronic; dramatic female lead). The recording in this programme is the full-length take Chris captured that night (3:50 — the twin of the 3:36 reference take). Hear it on Suno: <a href="https://suno.com/s/0uKtvP2LupeGqkTN" target="_blank" rel="noopener">The Velvet Door — reference take (3:36)</a>. The first 1:00 preview take is archived as Take One.</p>
+<p><strong>About the song:</strong> Words by Chris — the lyric sheet below is his own edited text. Music by Chris on Suno (gothic-pop / orchestral-electronic; dramatic female lead). The recording in this programme is the full-length take from the night it was made (3:50). On Suno: <a href="https://suno.com/s/0uKtvP2LupeGqkTN" target="_blank" rel="noopener">The Velvet Door — reference take (3:36)</a>.</p>
 <div class="lyrics" aria-label="The Velvet Door lyrics">
 <p class="label">Verse 1</p>
 <p>You leave your masks beside the door,<br>The hall keeps every word we said.<br>A silver thread across the floor,<br>A rose gone dark beside the bed.</p>
@@ -282,9 +283,9 @@
 <h2 id="score">THE MAIN SCORE — BLUEPRINT &amp; SOUND</h2>
 <p><em>The music underneath everything. &ldquo;A beautiful gothic dream where an opera house, a nightclub, and a nightmare all occupy the same space.&rdquo;</em></p>
 <p><button class="play-btn" data-play-score type="button">▶ Play the Main Score</button> <a class="play-btn secondary" href="main-score.mp3">Open the MP3</a></p>
-<p><strong>Canon status:</strong> The realization in this programme (5:21) is <strong>canon as the Elsewhere main score</strong> — Chris&rsquo;s verdict on hearing it, November 8: <em>&ldquo;I like your arpeggio. Nice touch. I love it. It&rsquo;s canon.&rdquo;</em> It marries the Phantom&rsquo;s organ-driven drama to the pulse and tenderness of Emily Browning&rsquo;s &ldquo;Sweet Dreams&rdquo; — built first as a string-quartet idea (cello carrying the Phantom bass, viola the pulsing heartbeat, violins trading the melody), then composed in full from Chris&rsquo;s production blueprint. Production polish with real sample libraries still waits for the good computer; the composition stands.</p>
+<p>The realization in this programme (5:21) marries the Phantom&rsquo;s organ-driven drama to the pulse and tenderness of Emily Browning&rsquo;s &ldquo;Sweet Dreams&rdquo; — first imagined as a string-quartet idea (cello carrying the Phantom bass, viola the pulsing heartbeat, violins trading the melody), then composed in full.</p>
 <p><strong>Harmony:</strong> D minor throughout. Recurring progression <strong>Dm – B♭ – F – C</strong>, darkened to <strong>Dm – Gm – B♭ – A</strong>, and at the climax <strong>Dm – B♭ – F – A</strong>. The kick is a heartbeat, restrained — the orchestra remains the star — until the hits turn Phantom-style: <em>every hit should feel like a chandelier crashing through the ceiling.</em></p>
-<h3 style="font-family:'Cormorant Garamond',Georgia,serif;color:var(--gold);font-size:1.2rem;margin:1.4rem 0 .4rem;">The fourteen tracks (detailed blueprint, November 8)</h3>
+<h3 style="font-family:'Cormorant Garamond',Georgia,serif;color:var(--gold);font-size:1.2rem;margin:1.4rem 0 .4rem;">The fourteen tracks</h3>
 <table class="track-table">
 <thead><tr><th>#</th><th>Voice</th><th>What it does</th></tr></thead>
 <tbody>
@@ -314,10 +315,9 @@
 <li><span class="t">4:30–5:15</span><span>Full climax — brass + organ + choir + taikos + bass drum + sub bass. The chandelier moment.</span></li>
 <li><span class="t">5:15–end</span><span>Everything disappears layer by layer, leaving piano and a faint synth pad. Final chord: <strong>Dm(add9)</strong> — no resolution. No happy ending. Just the feeling that the dream continues after the music stops.</span></li>
 </ul>
-<p><em>Tempo note: the detailed blueprint&rsquo;s target is 76 BPM in 6/8. The canon realization in this programme was composed at 92 BPM in a straight four, from the first telling — it stays canon; the 76 / 6/8 sheet is filed as the master spec for the production rebuild.</em></p>
 
 
-<h2 id="script">Elsewhere — "The Strange Duet" — STAGE SCRIPT (live opera version) — integrated working draft v2</h2>
+<h2 id="script">Elsewhere — &ldquo;The Strange Duet&rdquo; — The Stage Script</h2>
 <h2 id="act1">ACT I — POPPET'S JOURNEY (IN MINIATURE)</h2>
 <p><em>The stage version belongs to Poppet. Before any Phantom, the audience walks her road: three worlds, three tolls, one girl still walking. The doors between worlds are all the same door — a tall wardrobe, center, that the light keeps finding.</em></p>
 <h2 id="scene-j1">SCENE J1 — THE WARD (SUCKER PUNCH)</h2>
@@ -390,7 +390,7 @@ Small is a choice — and so is large.<br>
 You want me small? Watch <em>this</em>.</p>
 <p class="stage"><em>(She drinks. She GROWS — past the table, past the mushroom, past the court's whole painted sky — and steps over the Queen's rage like a puddle, out through the looking-glass.)</em></p>
 <h2 id="scene-j3">SCENE J3 — THE ICE GARDEN (CUDDLES STABBY)</h2>
-<div class="trailer-frame"> <video id="iceGardenVideo" controls preload="metadata" playsinline aria-label="The Ice Garden — the film"> <source src="ice-garden-film-assembly-v5-web.mp4" type="video/mp4"> <p>Your browser can&rsquo;t play the film inline — <a href="ice-garden-film-assembly-v5-web.mp4">open The Ice Garden film</a> instead.</p> </video> </div> <p class="trailer-caption"><strong>The Ice Garden</strong> — the film, in its flash-forward cut: the shadow part first, then the rewind to the carving, then her stone. One tune in three states — music box, rage, and the long wind-down. The score stays in MIDI, the way it was always meant to sound.</p>
+<div class="trailer-frame"> <video id="iceGardenVideo" controls preload="metadata" playsinline aria-label="The Ice Garden — the film"> <source src="ice-garden-film-assembly-v5-web.mp4" type="video/mp4"> <p>Your browser can&rsquo;t play the film inline — <a href="ice-garden-film-assembly-v5-web.mp4">The Ice Garden film</a> is here as a file.</p> </video> </div> <div class="trailer-actions"><button class="play-btn secondary" type="button" data-fullscreen="iceGardenVideo">⛶ Full screen</button></div> <p class="trailer-caption"><strong>The Ice Garden</strong> — the film, in its flash-forward cut: the shadow part first, then the rewind to the carving, then her stone. One tune in three states — music box, rage, and the long wind-down. The score stays in MIDI, the way it was always meant to sound.</p>
 <p><em>The quietest landing yet. A pastel suburb at golden hour. Topiary dancers in the hedges — every bush a girl mid-spin. Half-hidden among them, a small gravestone, its face re-carved so often the stone wears thin — never named, never spoken of, never explained. No song, at first. Then a music-box waltz, hesitant. POPPET, in full costume, on a manicured lawn. The NEIGHBORS stare from behind curtains.</em></p>
 <p><strong>POPPET:</strong><br>
 Somebody here sculpts the way I dance.<br>
@@ -621,7 +621,7 @@ Tonight I'm <em>in</em>. I'm <em>through</em><br>
 with being elsewhere in my skin.<br>
 This heat is mine. This — oh.<br>
 This wanting's wearing <em>my</em> name now.</p>
-<p class="stage"><em>(The kiss: brief, chosen, hers — Poppet's, in her own name, with HER's blessing. Stage rule, Chris's: a kiss, not a pornographic scene. The series script keeps its own separate treatment.)</em></p>
+<p class="stage"><em>(The kiss: brief, chosen, hers — Poppet's, in her own name, with HER's blessing.)</em></p>
 <p><strong>POPPET:</strong><br>
 One kiss. My asking. My design.</p>
 <p><strong>HIM:</strong><br>
@@ -978,7 +978,7 @@ The doll was practice. This was <em>proof</em>.<br>
 Take me home, love. I'm — through.</p>
 <hr>
 <h2 id="scene-7">SCENE 7 — FINALE (THE REPAIR, THE CRUMBLING, THE PORTAL)</h2>
-<p><a class="play-btn" href="https://suno.com/s/5nTrqo5QNPWg1ACp" target="_blank" rel="noopener">♪ Hear the Finale on Suno — The Mending</a></p>
+<p><a class="play-btn" href="https://suno.com/s/5nTrqo5QNPWg1ACp" target="_blank" rel="noopener">♪ The Finale on Suno — The Mending</a></p>
 <p><em>After the kiss. POPPET lifts her — HER, her own body, empty of song for the moment — and sets the piece she died holding into the place it was always meant to go. The girl who carried her home brings her home: Poppet's hands do the mending, quick and certain and gentle. He kneels with his own hands beneath hers — lending steadiness, not direction; this repair is not his to make. Halfway through a verse, her humming catches, smooths, comes clean — from her own throat, in her own body, the essence home again.</em></p>
 <p class="stage"><em>(The key that winds them is a girl. Like the key that spins on the Clockwork Girl&rsquo;s back — big, ornate, proud — Poppet is the key, metaphorically: she is what turns the lovers into each other. The gift they are given, a life together in a borrowed body, comes through her hands. She winds them, and they go.)</em></p>
 <p><strong>HER:</strong><br>
@@ -1067,6 +1067,11 @@ Yours won't come. Have no fear.</p>
 <p><strong>Concept:</strong> A Phantom of the Opera homage, Elsewhere-style. A vampire — his fangs and his nature in place of the Phantom&rsquo;s scars — keeps an opera house and falls for its machine singer. She is perceived immortal; she is not. She breaks, she wears, and her terror is replacement: the day she breaks once too often, the house will simply install another singer in her light. Not a man-vs-machine contest — a love duet.</p>
 <p><strong>Poppet&rsquo;s thread:</strong> Poppet hops into this universe mid-quest for her sister and finds the couple locked in their struggle — and the struggle is <em>not</em> between them; it&rsquo;s between them and their circumstances (the owners, the house, her coming replacement). Poppet is the one who releases them: she puts them through the portal so they can go and live happily ever after — and then she continues on, her own quest unresolved. Season 1 ends with her sister&rsquo;s trail cold.</p>
 <p><strong>The bookends:</strong> Her door opens the show; his velvet curtains close it. Poppet enters and exits worlds through the <strong>wardrobe</strong>; the Phantom enters and exits through the <strong>velvet curtains</strong> — both of them walk through doors into different worlds.</p>
+<h3 style="font-family:'Cormorant Garamond',Georgia,serif;color:var(--gold);font-size:1.2rem;margin:1.6rem 0 .4rem;">Notes on the making</h3>
+<p><strong>The score&rsquo;s canon:</strong> The realization heard here (5:21) is <strong>canon as the Elsewhere main score</strong> — Chris&rsquo;s verdict on hearing it, November 8: <em>&ldquo;I like your arpeggio. Nice touch. I love it. It&rsquo;s canon.&rdquo;</em> It was composed in full from his production blueprint; production polish with real sample libraries still waits for the good computer, and the composition stands.</p>
+<p><strong>Tempo:</strong> The detailed blueprint&rsquo;s target is 76 BPM in 6/8. The canon realization was composed at 92 BPM in a straight four, from the first telling — it stays canon; the 76 / 6/8 sheet is filed as the master spec for the production rebuild.</p>
+<p><strong>The Velvet Door takes:</strong> The recording in this programme is the full-length take Chris captured the night of November 8 (3:50 — the twin of the 3:36 reference take). The first 1:00 preview take is archived as Take One.</p>
+<p><strong>How the music sits in this page:</strong> Phones won&rsquo;t let a page play sound on its own, so the music begins from a tap in the bar below. From there the aria loops and stays until it is switched or paused; the score plays once through, without looping or taking back over. Follow-reading is off by default, so reading position never changes the music on its own.</p>
 <a class="top-link" href="#top">↑ Back to the top</a>
 </main>
 
@@ -1074,7 +1079,7 @@ Yours won't come. Have no fear.</p>
   <div class="dock-inner">
     <div class="dock-info">
       <p class="dock-title" id="dockTitle">The Velvet Door — Poppet&rsquo;s Aria</p>
-      <p class="dock-sub" id="dockSub">The aria, on loop — the score is there when you ask for it.</p>
+      <p class="dock-sub" id="dockSub">The aria, on loop, with the score alongside.</p>
       <p class="dock-file" id="dockFileWrap"><a id="dockFileLink" href="the-velvet-door-fixed.mp3">Open The Velvet Door (MP3)</a></p>
     </div>
     <div class="dock-controls">
@@ -1128,13 +1133,13 @@ Yours won't come. Have no fear.</p>
     btnFollow.setAttribute('aria-pressed', follow?'true':'false');
     btnFollow.textContent='Follow reading: '+(follow?'On':'Off');
     if(fileWrap){ if(playFailed && mode && FILES[mode]){ fileLink.href=FILES[mode].src; fileLink.textContent=FILES[mode].label; fileWrap.classList.add('show'); } else { fileWrap.classList.remove('show'); } }
-    if(!enabled){ btnToggle.textContent='▶ Begin the Aria'; title.textContent='The Velvet Door — Poppet\u2019s Aria'; sub.textContent='The aria, on loop — the score is there when you ask for it.'; prog.classList.remove('show'); return; }
-    if(playFailed){ btnToggle.textContent='▶ Try Again'; title.textContent=(mode==='score'?'Main Score — didn\u2019t start':'The Velvet Door — didn\u2019t start'); sub.textContent='The music didn\u2019t start. Tap Try Again — or open the recording as a file, just below.'; prog.classList.remove('show'); return; }
-    if(userPaused){ btnToggle.textContent='▶ Resume'; title.textContent=(mode==='score'?'Main Score — paused':'The Velvet Door — paused'); sub.textContent='Music paused. Tap Resume, or pick Aria / Score.'; return; }
+    if(!enabled){ btnToggle.textContent='▶ Begin the Aria'; title.textContent='The Velvet Door — Poppet\u2019s Aria'; sub.textContent='The aria, on loop, with the score alongside.'; prog.classList.remove('show'); return; }
+    if(playFailed){ btnToggle.textContent='▶ Try Again'; title.textContent=(mode==='score'?'Main Score — didn\u2019t start':'The Velvet Door — didn\u2019t start'); sub.textContent='The music didn\u2019t start — the recording is also here as a file, just below.'; prog.classList.remove('show'); return; }
+    if(userPaused){ btnToggle.textContent='▶ Resume'; title.textContent=(mode==='score'?'Main Score — paused':'The Velvet Door — paused'); sub.textContent='Music paused — the aria and the score wait in this bar.'; return; }
     btnToggle.textContent='⏸ Pause';
     if(starting){ if(mode==='score'){ title.textContent='Main Score — starting'; sub.textContent='Starting the score…'; prog.classList.remove('show'); } else { title.textContent='The Velvet Door — starting'; sub.textContent='Starting the aria…'; prog.classList.add('show'); } return; }
-    if(mode==='score'){ title.textContent='♪ Main Score — canon realization'; sub.textContent='Playing once through. Tap Aria to return to The Velvet Door on loop.'; prog.classList.remove('show'); }
-    else { title.textContent='♪ The Velvet Door — Poppet\u2019s Aria'; sub.textContent='Now playing the aria (loops). It stays on the aria until you switch or pause.'; prog.classList.add('show'); }
+    if(mode==='score'){ title.textContent='♪ Main Score — canon realization'; sub.textContent='Playing once through — The Velvet Door waits alongside, on loop.'; prog.classList.remove('show'); }
+    else { title.textContent='♪ The Velvet Door — Poppet\u2019s Aria'; sub.textContent='Now playing the aria, on loop.'; prog.classList.add('show'); }
   }
   function isCurrent(el){ return (mode==='score' ? el===score : el===aria); }
   function failStart(){ clearStartTimer(); starting=false; playFailed=true; userPaused=true; render(); }
@@ -1151,6 +1156,8 @@ Yours won't come. Have no fear.</p>
     mode=which; userPaused=false; playFailed=false; enabled=true; starting=true;
     var el=(which==='score'?score:aria), other=(which==='score'?aria:score);
     other.pause();
+    if(trailer && !trailer.paused){ try{ trailer.pause(); }catch(e){} }
+    if(reel && !reel.paused){ reelPlayWanted=false; try{ reel.pause(); }catch(e){} }
     if(el.ended){ try{ el.currentTime=0; }catch(e){} }
     attemptPlay(el, false);
     clearStartTimer();
@@ -1176,6 +1183,18 @@ Yours won't come. Have no fear.</p>
     el.addEventListener('error',function(){ if(isCurrent(el) && enabled && !userPaused){ failStart(); } });
   });
   score.addEventListener('ended',function(){ if(mode==='score'){ userPaused=true; starting=false; clearStartTimer(); } render(); });
+  // silenceDock: the films (trailer and reel) carry their own sound, so
+  // while one plays, the separate music player stays silent. It pauses the
+  // audio elements directly — never by clicking the dock's toggle, whose
+  // other job is to START the music: routing a "be quiet" order through a
+  // start/stop toggle is how the aria once ended up running alongside a
+  // film, the same song twice, slightly out of step.
+  function silenceDock(){
+    userPaused=true; starting=false; clearStartTimer();
+    try{ score.pause(); }catch(e){}
+    try{ aria.pause(); }catch(e){}
+    if(enabled) render();
+  }
   aria.addEventListener('timeupdate',function(){ if(mode==='aria' && aria.duration) progBar.style.width=((aria.currentTime/aria.duration)*100)+'%'; });
   // Follow reading is OFF by default so reading position never pulls playback
   // back to the score. When the listener turns it on, entering the aria section
@@ -1195,12 +1214,13 @@ Yours won't come. Have no fear.</p>
   }
   // --- Trailer ---
   // The film carries the same song as the aria, so the two never play at
-  // once: when the trailer starts, pause the dock through its own toggle,
-  // which keeps the dock's label and state honest.
+  // once: when the trailer starts, the dock is silenced directly and the
+  // reel pauses — one sound at a time, always.
   var trailer=document.getElementById('trailerVideo');
   if(trailer){
     trailer.addEventListener('play',function(){
-      if(enabled && !userPaused) btnToggle.click();
+      silenceDock();
+      if(reel && !reel.paused){ reelPlayWanted=false; reel.pause(); }
     });
   }
   // --- Film reel (daisy-chain playlist) ---
@@ -1231,16 +1251,34 @@ Yours won't come. Have no fear.</p>
     else if(reel.ended && reelIndex===FILMS.length-1){ btnReelToggle.textContent='↻ Play the Films Again'; }
     else { btnReelToggle.textContent=reel.paused?'▶ Resume the Films':'⏸ Pause'; }
   }
+  // reelPlayWanted is the reel's standing order: true while the chain means
+  // the current film to be playing. An explicit pause — the listener's own,
+  // or the music starting — clears it, and every retry below obeys it, so a
+  // film can never restart itself behind the listener's back.
+  var reelPlayWanted=false, reelPlayTries=0;
   function tryPlayReel(){
     var film=FILMS[reelIndex];
+    reelPlayTries++;
     var pr=null;
     try{ pr=reel.play(); }catch(e){ pr=null; }
     if(pr && pr.catch){ pr.catch(function(err){
+      if(!reelPlayWanted || !reel.paused) return;
+      if(err && err.name==='AbortError' && reelPlayTries<4){
+        // The start was interrupted — the common case is the reel's own
+        // src swap a moment earlier, which cancels the play() that came
+        // with the tap and used to leave the film sitting paused behind
+        // its own centre play button. Retry as soon as the film can
+        // actually play; the tap's order still stands.
+        if(reel.readyState>=3){ tryPlayReel(); return; }
+        var retry=function(){ reel.removeEventListener('canplay',retry); if(reelPlayWanted && reel.paused) tryPlayReel(); };
+        reel.addEventListener('canplay',retry);
+        return;
+      }
       // Autoplay was refused (the handoff happened outside a tap): keep the
       // next film loaded and cued, and turn the main button into the one
       // obvious way on — “Continue to …”. A tap on the film itself works too.
-      if(err && err.name==='NotAllowedError' && reelStarted){ reelAwaiting=true; renderReel('“'+film.title+'” is loaded and ready — tap Continue, or tap the film, and it begins.'); }
-      else if(err && err.name!=='AbortError'){ renderReel('Tap play on the film to start “'+film.title+'.”'); }
+      if(err && err.name==='NotAllowedError' && reelStarted){ reelAwaiting=true; renderReel('“'+film.title+'” is loaded and ready, waiting at its first frame.'); }
+      else if(err && err.name!=='AbortError'){ renderReel('“'+film.title+'” waits at its first frame.'); }
     }); }
   }
   var reelPreloader=null;
@@ -1266,9 +1304,22 @@ Yours won't come. Have no fear.</p>
   function loadReelFilm(i, autoplay, statusText){
     reelIndex=Math.max(0, Math.min(FILMS.length-1, i));
     reelAwaiting=false;
+    reelPlayWanted=!!autoplay; reelPlayTries=0;
     var film=FILMS[reelIndex];
-    reel.src=film.src;
-    if(film.poster){ reel.poster=film.poster; } else { reel.removeAttribute('poster'); }
+    // Only swap the source when the film actually changes. Reassigning src
+    // — even to the same file — reloads the element and cancels the play()
+    // issued with the tap, which is what left Film 1 sitting paused after
+    // “Play All the Films”. A film already loaded just plays.
+    var cur='';
+    try{ cur=reel.currentSrc||''; }catch(e){}
+    var alreadyLoaded=!!cur && cur.slice(cur.length-film.src.length)===film.src;
+    if(!alreadyLoaded){
+      reel.src=film.src;
+      if(film.poster){ reel.poster=film.poster; } else { reel.removeAttribute('poster'); }
+      try{ reel.load(); }catch(e){}
+    } else if(reel.ended){
+      try{ reel.currentTime=0; }catch(e){}
+    }
     renderReel(statusText!=null?statusText:film.note);
     if(autoplay){ tryPlayReel(); }
     preloadReelFilm(reelIndex+1);
@@ -1277,7 +1328,7 @@ Yours won't come. Have no fear.</p>
     if(reelAdvancing) return;
     var next=reelIndex+1;
     while(next<FILMS.length && reelFailed[next]) next++;
-    if(next>=FILMS.length){ renderReel('That\u2019s the last film — the reel is done. Tap Play the Films Again to run it from the top.'); return; }
+    if(next>=FILMS.length){ renderReel('That\u2019s the last film — the reel rests there, ready to run again from the top.'); return; }
     reelAdvancing=true;
     // Start the next film NOW, inside this 'ended' moment — asking the
     // browser to play before any timer or fade delay gives the handoff its
@@ -1290,15 +1341,15 @@ Yours won't come. Have no fear.</p>
   }
   function startReel(fromTop){
     reelStarted=true; reelFailed={};
-    if(enabled && !userPaused) btnToggle.click();
+    silenceDock();
     if(trailer && !trailer.paused) trailer.pause();
     if(fromTop || (reel.ended && reelIndex===FILMS.length-1) || !reel.getAttribute('src')){ loadReelFilm(0, true); }
     else { tryPlayReel(); renderReel(); }
   }
   if(reel){
     reel.addEventListener('play',function(){
-      reelStarted=true; reelAwaiting=false; reelAdvancing=false;
-      if(enabled && !userPaused) btnToggle.click();
+      reelStarted=true; reelAwaiting=false; reelAdvancing=false; reelPlayWanted=true;
+      silenceDock();
       if(trailer && !trailer.paused) trailer.pause();
       renderReel(FILMS[reelIndex].note);
     });
@@ -1307,7 +1358,7 @@ Yours won't come. Have no fear.</p>
     reel.addEventListener('ended',function(){
       renderReel();
       if(reelIndex<FILMS.length-1){ advanceReel(); }
-      else { renderReel('That\u2019s the last film — the reel is done. Tap Play the Films Again to run it from the top.'); }
+      else { renderReel('That\u2019s the last film — the reel rests there, ready to run again from the top.'); }
     });
     reel.addEventListener('error',function(){
       if(!reelStarted) return;
@@ -1319,7 +1370,7 @@ Yours won't come. Have no fear.</p>
     btnReelToggle.addEventListener('click',function(){
       if(reelAwaiting){ reelAwaiting=false; tryPlayReel(); return; }
       if(!reelStarted || (reel.ended && reelIndex===FILMS.length-1)){ startReel(true); return; }
-      if(reel.paused){ startReel(false); } else { reel.pause(); }
+      if(reel.paused){ startReel(false); } else { reelPlayWanted=false; reel.pause(); }
     });
     btnReelPrev.addEventListener('click',function(){ reelStarted=true; reel.classList.remove('fading'); reelAdvancing=false; loadReelFilm(reelIndex-1, true); });
     btnReelNext.addEventListener('click',function(){ reelStarted=true; reel.classList.remove('fading'); reelAdvancing=false; loadReelFilm(reelIndex+1, true); });
@@ -1332,7 +1383,7 @@ Yours won't come. Have no fear.</p>
       startReel(true);
     }); }
     document.querySelectorAll('[data-play-all]').forEach(function(b){ b.addEventListener('click',function(){ startReel(true); }); });
-    [score,aria].forEach(function(el){ el.addEventListener('playing',function(){ if(reel && !reel.paused) reel.pause(); }); });
+    [score,aria].forEach(function(el){ el.addEventListener('playing',function(){ if(reel && !reel.paused){ reelPlayWanted=false; reel.pause(); } if(trailer && !trailer.paused) trailer.pause(); }); });
     reel.addEventListener('timeupdate',function(){
       // Near the end of a film, make sure the next one is buffering —
       // the handoff at 'ended' then swaps to a warm file, not a cold one.
@@ -1344,6 +1395,30 @@ Yours won't come. Have no fear.</p>
     preloadReelFilm(1);
     renderReel();
   }
+  // --- Full screen ---
+  // Each video's own Full screen button puts THAT video into fullscreen:
+  // the standard requestFullscreen() where available, with the iOS
+  // webkitEnterFullscreen() fallback for iPhone Safari. This only changes
+  // presentation — it does not touch play/pause, the reel chain, or the
+  // music dock's mutual-pause behaviour.
+  function goFullscreen(video){
+    if(!video) return;
+    try{
+      if(typeof video.requestFullscreen==='function'){
+        var pr=video.requestFullscreen();
+        if(pr && pr.catch) pr.catch(function(){});
+      } else if(typeof video.webkitEnterFullscreen==='function'){
+        video.webkitEnterFullscreen();
+      } else if(typeof video.webkitRequestFullscreen==='function'){
+        video.webkitRequestFullscreen();
+      }
+    }catch(e){}
+  }
+  document.querySelectorAll('[data-fullscreen]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      goFullscreen(document.getElementById(btn.getAttribute('data-fullscreen')));
+    });
+  });
   render();
 })();
 </script>
