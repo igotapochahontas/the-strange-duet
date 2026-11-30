@@ -45,6 +45,22 @@
   .reel-frame video{ display:block; width:100%; height:auto; aspect-ratio:16/9; background:#000; opacity:1; transition:opacity .6s ease; }
   .reel-frame video.fading{ opacity:0; }
   @media (prefers-reduced-motion: reduce){ .reel-frame video{ transition:none; } }
+  /* Full screen & theatre view — the frame goes big, never the bare video.
+     Real fullscreen (where the embedding frame allows it) sizes the video
+     to the screen with its native controls and the exit button riding
+     along; the in-page theatre view is the fallback where fullscreen is
+     not granted, filling the window instead of breaking the picture. */
+  .player-frame{ position:relative; }
+  .fs-exit{ display:none; position:absolute; top:.7rem; right:.7rem; z-index:6; appearance:none; border:1px solid var(--gold-soft); background:rgba(10,8,14,.85); color:var(--gold); font-family:"Cormorant Garamond",Georgia,serif; font-weight:700; letter-spacing:.05em; font-size:1rem; line-height:1.2; border-radius:999px; padding:.5rem 1rem; cursor:pointer; }
+  .fs-exit:hover{ filter:brightness(1.15); }
+  .player-frame:fullscreen{ width:100%; height:100%; background:#000; border:none; border-radius:0; display:flex; align-items:center; justify-content:center; }
+  .player-frame:-webkit-full-screen{ width:100%; height:100%; background:#000; border:none; border-radius:0; display:flex; align-items:center; justify-content:center; }
+  .player-frame:fullscreen video{ width:100%; height:100%; aspect-ratio:auto; object-fit:contain; }
+  .player-frame:-webkit-full-screen video{ width:100%; height:100%; aspect-ratio:auto; object-fit:contain; }
+  .player-frame:fullscreen .fs-exit, .player-frame:-webkit-full-screen .fs-exit, .player-frame.theatre .fs-exit{ display:inline-block; }
+  .player-frame.theatre{ position:fixed; inset:0; z-index:200; width:auto; height:auto; background:#000; border:none; border-radius:0; display:flex; align-items:center; justify-content:center; }
+  .player-frame.theatre video{ width:100%; height:100%; max-height:100dvh; aspect-ratio:auto; object-fit:contain; }
+  body.theatre-open{ overflow:hidden; }
   .reel-now{ text-align:center; margin:.85rem 0 0; }
   .reel-title{ font-family:"Cormorant Garamond",Georgia,serif; color:var(--gold); font-weight:700; font-size:1.25rem; margin:0; line-height:1.3; }
   .reel-status{ color:var(--ink-soft); font-style:italic; font-size:1rem; margin:.2rem 0 0; min-height:1.5em; }
@@ -147,15 +163,16 @@
 <section class="trailer" aria-label="Trailer — The Velvet Door music film">
 <p class="trailer-label">The Trailer</p>
 <p class="trailer-line">The Velvet Door — the film, three minutes and fifty seconds. Poppet opens the evening.</p>
-<div class="trailer-frame">
+<div class="trailer-frame player-frame">
 <video id="trailerVideo" controls playsinline preload="metadata" poster="trailer-poster.jpg" aria-label="The Velvet Door — music film trailer">
 <source src="velvet-door-final-web.mp4" type="video/mp4">
 <p>Your browser can&rsquo;t play the film inline — <a href="velvet-door-final-web.mp4">The Velvet Door film</a> is here as a file.</p>
 </video>
+<button class="fs-exit" type="button" aria-label="Exit full screen">✕ Exit full screen</button>
 </div>
 <p class="trailer-caption">Poppet sings her opening aria as a film — painted worlds, real hands, and the Clockwork Girl at the threshold. The styles change because <em>she</em> changes worlds.</p>
 <div class="trailer-actions">
-<button class="enter-btn" type="button" data-play-all>▶ Play All the Films</button>
+<button class="enter-btn" type="button" data-play-all>▶ Play All the Films — Below ↓</button>
 <button class="enter-btn" type="button" data-fullscreen="trailerVideo" style="background:transparent;color:var(--gold)">⛶ Full screen</button>
 <a class="enter-btn" href="#programme-start" style="background:transparent;color:var(--gold)">The programme below ↓</a>
 <a class="download-link" href="velvet-door-final-web.mp4" download="the-velvet-door-film.mp4">Download the film</a>
@@ -165,14 +182,15 @@
 <section class="reel" id="films" aria-label="The films, one after another">
 <p class="trailer-label">The Films</p>
 <p class="trailer-line">Just the films, back to back — when one ends, the next begins on its own.</p>
-<div class="reel-frame">
+<div class="reel-frame player-frame">
 <video id="reelVideo" src="velvet-door-final-web.mp4" controls playsinline preload="metadata" poster="trailer-poster.jpg" aria-label="The films, playing in series">
 <p>Your browser can&rsquo;t play the films inline — <a href="velvet-door-final-web.mp4">The Velvet Door film</a> is here as a file.</p>
 </video>
+<button class="fs-exit" type="button" aria-label="Exit full screen">✕ Exit full screen</button>
 </div>
 <div class="reel-now" aria-live="polite">
-<p class="reel-title" id="reelTitle">Film 1 of 2 — The Velvet Door</p>
-<p class="reel-status" id="reelStatus">The Velvet Door waits at the head of the reel, the Ice Garden after it.</p>
+<p class="reel-title" id="reelTitle">Film 1 of 3 — The Velvet Door</p>
+<p class="reel-status" id="reelStatus">The Velvet Door waits at the head of the reel, the Ice Garden after it, the Madhouse Circus last.</p>
 </div>
 <div class="reel-controls">
 <button class="play-btn secondary" id="btnReelPrev" type="button">← Previous film</button>
@@ -183,6 +201,7 @@
 <ol class="reel-list" id="reelList">
 <li class="current"><button type="button" data-reel-index="0"><span class="reel-num">Film 1</span><span>The Velvet Door — the trailer. Poppet sings her opening aria as a film (3:50).</span></button></li>
 <li><button type="button" data-reel-index="1"><span class="reel-num">Film 2</span><span>The Ice Garden — the shadow part first, then the rewind to the carving, then her stone.</span></button></li>
+<li><button type="button" data-reel-index="2"><span class="reel-num">Film 3</span><span>The Madhouse Circus — Wonderland under the big top: the Hatter&rsquo;s tea party, the Caterpillar&rsquo;s toll, and the Cheshire Cat&rsquo;s knives (3:20).</span></button></li>
 </ol>
 </section>
 
@@ -390,7 +409,7 @@ Small is a choice — and so is large.<br>
 You want me small? Watch <em>this</em>.</p>
 <p class="stage"><em>(She drinks. She GROWS — past the table, past the mushroom, past the court's whole painted sky — and steps over the Queen's rage like a puddle, out through the looking-glass.)</em></p>
 <h2 id="scene-j3">SCENE J3 — THE ICE GARDEN (CUDDLES STABBY)</h2>
-<div class="trailer-frame"> <video id="iceGardenVideo" controls preload="metadata" playsinline aria-label="The Ice Garden — the film"> <source src="ice-garden-film-assembly-v5-web.mp4" type="video/mp4"> <p>Your browser can&rsquo;t play the film inline — <a href="ice-garden-film-assembly-v5-web.mp4">The Ice Garden film</a> is here as a file.</p> </video> </div> <div class="trailer-actions"><button class="play-btn secondary" type="button" data-fullscreen="iceGardenVideo">⛶ Full screen</button></div> <p class="trailer-caption"><strong>The Ice Garden</strong> — the film, in its flash-forward cut: the shadow part first, then the rewind to the carving, then her stone. One tune in three states — music box, rage, and the long wind-down. The score stays in MIDI, the way it was always meant to sound.</p>
+<div class="trailer-frame player-frame"> <video id="iceGardenVideo" controls preload="metadata" playsinline aria-label="The Ice Garden — the film"> <source src="ice-garden-film-assembly-v5-web.mp4" type="video/mp4"> <p>Your browser can&rsquo;t play the film inline — <a href="ice-garden-film-assembly-v5-web.mp4">The Ice Garden film</a> is here as a file.</p> </video> <button class="fs-exit" type="button" aria-label="Exit full screen">✕ Exit full screen</button> </div> <div class="trailer-actions"><button class="play-btn secondary" type="button" data-fullscreen="iceGardenVideo">⛶ Full screen</button></div> <p class="trailer-caption"><strong>The Ice Garden</strong> — the film, in its flash-forward cut: the shadow part first, then the rewind to the carving, then her stone. One tune in three states — music box, rage, and the long wind-down. The score stays in MIDI, the way it was always meant to sound.</p>
 <p><em>The quietest landing yet. A pastel suburb at golden hour. Topiary dancers in the hedges — every bush a girl mid-spin. Half-hidden among them, a small gravestone, its face re-carved so often the stone wears thin — never named, never spoken of, never explained. No song, at first. Then a music-box waltz, hesitant. POPPET, in full costume, on a manicured lawn. The NEIGHBORS stare from behind curtains.</em></p>
 <p><strong>POPPET:</strong><br>
 Somebody here sculpts the way I dance.<br>
@@ -1233,7 +1252,8 @@ Yours won't come. Have no fear.</p>
   // never play at once: starting one pauses the other.
   var FILMS=[
     { title:'The Velvet Door', src:'velvet-door-final-web.mp4', poster:'trailer-poster.jpg', note:'The trailer — Poppet sings her opening aria as a film.' },
-    { title:'The Ice Garden', src:'ice-garden-film-assembly-v5-web.mp4', poster:'', note:'The shadow part first, then the rewind to the carving, then her stone.' }
+    { title:'The Ice Garden', src:'ice-garden-film-assembly-v5-web.mp4', poster:'', note:'The shadow part first, then the rewind to the carving, then her stone.' },
+    { title:'The Madhouse Circus', src:'madhouse-circus-film.mp4', poster:'madhouse-poster.jpg', note:'Wonderland under the big top — the Hatter\u2019s tea party, the Caterpillar\u2019s toll, and the Cheshire Cat\u2019s knives.' }
   ];
   var reel=document.getElementById('reelVideo');
   var reelTitle=document.getElementById('reelTitle'), reelStatus=document.getElementById('reelStatus');
@@ -1382,42 +1402,130 @@ Yours won't come. Have no fear.</p>
       document.getElementById('films').scrollIntoView({behavior: reduceMotion?'auto':'smooth', block:'start'});
       startReel(true);
     }); }
-    document.querySelectorAll('[data-play-all]').forEach(function(b){ b.addEventListener('click',function(){ startReel(true); }); });
+    // The “Play All” button up in the trailer section starts the reel
+    // DOWN HERE — the films play in this player, below the trailer, not
+    // in the trailer's own frame. So the tap brings the listener down to
+    // the player first, then starts the chain: the button's promise and
+    // the place the films actually play are the same place.
+    document.querySelectorAll('[data-play-all]').forEach(function(b){ b.addEventListener('click',function(){
+      document.getElementById('films').scrollIntoView({behavior: reduceMotion?'auto':'smooth', block:'start'});
+      startReel(true);
+    }); });
     [score,aria].forEach(function(el){ el.addEventListener('playing',function(){ if(reel && !reel.paused){ reelPlayWanted=false; reel.pause(); } if(trailer && !trailer.paused) trailer.pause(); }); });
     reel.addEventListener('timeupdate',function(){
       // Near the end of a film, make sure the next one is buffering —
       // the handoff at 'ended' then swaps to a warm file, not a cold one.
       if(reel.duration && reel.duration-reel.currentTime<25) preloadReelFilm(reelIndex+1);
     });
-    // Both films live in this page's own assets, so the chain needs
+    // All three films live in this page's own assets, so the chain needs
     // nothing from outside: start buffering The Ice Garden right away,
     // while Film 1 is still just sitting ready.
     preloadReelFilm(1);
     renderReel();
   }
   // --- Full screen ---
-  // Each video's own Full screen button puts THAT video into fullscreen:
-  // the standard requestFullscreen() where available, with the iOS
-  // webkitEnterFullscreen() fallback for iPhone Safari. This only changes
-  // presentation — it does not touch play/pause, the reel chain, or the
-  // music dock's mutual-pause behaviour.
-  function goFullscreen(video){
-    if(!video) return;
+  // What was wrong: the buttons called requestFullscreen() directly on
+  // the bare <video>. Inside the app's embedded viewer the surrounding
+  // frame is not granted fullscreen at all (document.fullscreenEnabled
+  // is false there), and forcing the call in that state left the picture
+  // black and stuck — the film "broke" the moment the button was tapped.
+  // The button is layered now:
+  //   1. Where the frame may not go fullscreen, the API is not called at
+  //      all — the in-page theatre view opens instead: the player fills
+  //      the window, the film keeps playing untouched, and its exit
+  //      button always works.
+  //   2. Where fullscreen is allowed, the player's FRAME goes fullscreen
+  //      (not the bare video), so the exit button and the native controls
+  //      stay with the picture and the video sizes cleanly to the screen.
+  //      A refusal at that step falls back to the video element, then to
+  //      the theatre view — never to a broken screen.
+  //   3. iPhone Safari's native player (webkitEnterFullscreen) is used
+  //      when it is the only route a phone offers.
+  // Presentation only: nothing here pauses, reloads, or swaps a film, so
+  // the reel chain and the music dock's behaviour are untouched.
+  var theatreFrame=null;
+  function frameOf(video){
+    if(!video) return null;
+    var el=video;
+    while(el && el!==document.body){
+      if(el.classList && (el.classList.contains('player-frame') || el.classList.contains('trailer-frame') || el.classList.contains('reel-frame'))) return el;
+      el=el.parentElement;
+    }
+    return video.parentElement;
+  }
+  function enterTheatre(frame){
+    if(!frame) return;
+    if(theatreFrame===frame) return;
+    exitTheatre();
+    theatreFrame=frame;
+    frame.classList.add('theatre');
+    document.body.classList.add('theatre-open');
+    var x=frame.querySelector('.fs-exit');
+    if(x){ try{ x.focus({preventScroll:true}); }catch(e){} }
+  }
+  function exitTheatre(){
+    if(theatreFrame){ theatreFrame.classList.remove('theatre'); theatreFrame=null; }
+    document.body.classList.remove('theatre-open');
+  }
+  function exitFullscreen(){
+    if(theatreFrame){ exitTheatre(); return; }
     try{
-      if(typeof video.requestFullscreen==='function'){
-        var pr=video.requestFullscreen();
+      if(document.fullscreenElement && document.exitFullscreen){
+        var pr=document.exitFullscreen();
         if(pr && pr.catch) pr.catch(function(){});
-      } else if(typeof video.webkitEnterFullscreen==='function'){
-        video.webkitEnterFullscreen();
-      } else if(typeof video.webkitRequestFullscreen==='function'){
-        video.webkitRequestFullscreen();
+      } else if(document.webkitFullscreenElement && document.webkitExitFullscreen){
+        document.webkitExitFullscreen();
       }
     }catch(e){}
   }
+  function attemptFullscreen(el){
+    return new Promise(function(resolve){
+      if(!el){ resolve(false); return; }
+      var fn=el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen||el.msRequestFullscreen;
+      if(typeof fn!=='function'){ resolve(false); return; }
+      var settled=false;
+      function done(ok){ if(!settled){ settled=true; resolve(ok); } }
+      try{
+        var r=fn.call(el);
+        if(r && r.catch){ r.then(function(){ done(true); }, function(){ done(false); }); }
+        else { setTimeout(function(){ done(!!(document.fullscreenElement||document.webkitFullscreenElement)); }, 400); }
+      }catch(e){ done(false); }
+    });
+  }
+  function goFullscreen(video){
+    if(!video) return;
+    if(theatreFrame || document.fullscreenElement){ exitFullscreen(); return; }
+    var frame=frameOf(video);
+    // iPhone Safari offers no element fullscreen, only the video's own
+    // native player — take that route directly when it is the only one.
+    var stdOnVideo=typeof video.requestFullscreen==='function'||typeof video.webkitRequestFullscreen==='function';
+    if(!stdOnVideo && typeof video.webkitEnterFullscreen==='function'){
+      try{ video.webkitEnterFullscreen(); return; }catch(e){}
+      enterTheatre(frame); return;
+    }
+    // The embedding frame does not grant fullscreen (the app viewer):
+    // do not call the API at all — theatre view instead.
+    var fsEnabled=('fullscreenEnabled' in document)?document.fullscreenEnabled:document.webkitFullscreenEnabled;
+    if(fsEnabled===false){ enterTheatre(frame); return; }
+    attemptFullscreen(frame).then(function(ok){
+      if(ok) return;
+      return attemptFullscreen(video).then(function(ok2){
+        if(ok2) return;
+        if(typeof video.webkitEnterFullscreen==='function'){
+          try{ video.webkitEnterFullscreen(); return; }catch(e){}
+        }
+        enterTheatre(frame);
+      });
+    });
+  }
+  document.addEventListener('keydown',function(e){ if((e.key==='Escape'||e.key==='Esc') && theatreFrame) exitTheatre(); });
   document.querySelectorAll('[data-fullscreen]').forEach(function(btn){
     btn.addEventListener('click',function(){
       goFullscreen(document.getElementById(btn.getAttribute('data-fullscreen')));
     });
+  });
+  document.querySelectorAll('.fs-exit').forEach(function(btn){
+    btn.addEventListener('click',function(){ exitFullscreen(); });
   });
   render();
 })();
