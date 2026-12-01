@@ -160,38 +160,20 @@
 <p class="subtitle">The complete opera programme — Poppet&rsquo;s journey, her opening aria, and the Phantom&rsquo;s opera as the grand finale.</p>
 <p><em>Form: Elsewhere is a musical series — but this story is told as an OPERA, because Poppet has hopped into the universe of the Phantom&rsquo;s opera, and the universe sets the form. Sung-through. Every line is written to be sung.</em></p>
 
-<section class="trailer" aria-label="Trailer — The Velvet Door music film">
-<p class="trailer-label">The Trailer</p>
-<p class="trailer-line">The Velvet Door — the film, three minutes and fifty seconds. Poppet opens the evening.</p>
-<div class="trailer-frame player-frame">
-<video id="trailerVideo" controls playsinline preload="metadata" poster="trailer-poster.jpg" aria-label="The Velvet Door — music film trailer">
-<source src="velvet-door-final-web.mp4" type="video/mp4">
-<p>Your browser can&rsquo;t play the film inline — <a href="velvet-door-final-web.mp4">The Velvet Door film</a> is here as a file.</p>
-</video>
-<button class="fs-exit" type="button" aria-label="Exit full screen">✕ Exit full screen</button>
-</div>
-<p class="trailer-caption">Poppet sings her opening aria as a film — painted worlds, real hands, and the Clockwork Girl at the threshold. The styles change because <em>she</em> changes worlds.</p>
-<div class="trailer-actions">
-<button class="enter-btn" type="button" data-play-all>▶ Play All the Films — Below ↓</button>
-<button class="enter-btn" type="button" data-fullscreen="trailerVideo" style="background:transparent;color:var(--gold)">⛶ Full screen</button>
-<a class="enter-btn" href="#programme-start" style="background:transparent;color:var(--gold)">The programme below ↓</a>
-<a class="download-link" href="velvet-door-final-web.mp4" download="the-velvet-door-film.mp4">Download the film</a>
-</div>
-</section>
-
-<section class="reel" id="films" aria-label="The films, one after another">
-<p class="trailer-label">The Films</p>
-<p class="trailer-line">Just the films, back to back — when one ends, the next begins on its own.</p>
+<section class="reel" id="films" aria-label="The films — one player, the whole programme in order">
+<p class="trailer-label">The Films — One Player</p>
+<p class="trailer-line">The whole programme in one player, like a playlist: the trailer first, then scene after scene. When one film ends, the next begins on its own — and full screen, once opened, carries through them all.</p>
 <div class="reel-frame player-frame">
-<video id="reelVideo" src="velvet-door-final-web.mp4" controls playsinline preload="metadata" poster="trailer-poster.jpg" aria-label="The films, playing in series">
+<video id="reelVideo" src="velvet-door-final-web.mp4" controls playsinline preload="metadata" poster="trailer-poster.jpg" aria-label="The films, playing in series in one player">
 <p>Your browser can&rsquo;t play the films inline — <a href="velvet-door-final-web.mp4">The Velvet Door film</a> is here as a file.</p>
 </video>
 <button class="fs-exit" type="button" aria-label="Exit full screen">✕ Exit full screen</button>
 </div>
 <div class="reel-now" aria-live="polite">
-<p class="reel-title" id="reelTitle">Film 1 of 3 — The Velvet Door</p>
-<p class="reel-status" id="reelStatus">The Velvet Door waits at the head of the reel, the Ice Garden after it, the Madhouse Circus last.</p>
+<p class="reel-title" id="reelTitle">Film 1 of 4 — The Velvet Door</p>
+<p class="reel-status" id="reelStatus">The Velvet Door — the trailer — waits at the head of the reel. After it: the Ice Garden, the Madhouse Circus, and the Phantom&rsquo;s finale, The Mending.</p>
 </div>
+<p class="trailer-caption">Poppet sings her opening aria as a film — painted worlds, real hands, and the Clockwork Girl at the threshold. The styles change because <em>she</em> changes worlds. In a hurry for a later scene? Tap any film in the list below and this same player goes straight to it — no need to sit through the trailer again.</p>
 <div class="reel-controls">
 <button class="play-btn secondary" id="btnReelPrev" type="button">← Previous film</button>
 <button class="play-btn" id="btnReelToggle" type="button">▶ Play All the Films</button>
@@ -200,9 +182,14 @@
 </div>
 <ol class="reel-list" id="reelList">
 <li class="current"><button type="button" data-reel-index="0"><span class="reel-num">Film 1</span><span>The Velvet Door — the trailer. Poppet sings her opening aria as a film (3:50).</span></button></li>
-<li><button type="button" data-reel-index="1"><span class="reel-num">Film 2</span><span>The Ice Garden — the shadow part first, then the rewind to the carving, then her stone.</span></button></li>
+<li><button type="button" data-reel-index="1"><span class="reel-num">Film 2</span><span>The Ice Garden — the shadow part first, then the rewind to the carving, then her stone (2:02).</span></button></li>
 <li><button type="button" data-reel-index="2"><span class="reel-num">Film 3</span><span>The Madhouse Circus — Wonderland under the big top: the Hatter&rsquo;s tea party, the Caterpillar&rsquo;s toll, and the Cheshire Cat&rsquo;s knives (3:20).</span></button></li>
+<li><button type="button" data-reel-index="3"><span class="reel-num">Film 4</span><span>The Mending — the Phantom&rsquo;s finale. Poppet&rsquo;s hands do the repair, his only song is grief, and the lovers step through the door (2:23).</span></button></li>
 </ol>
+<div class="trailer-actions">
+<a class="enter-btn" href="#programme-start" style="background:transparent;color:var(--gold)">The programme below ↓</a>
+<a class="download-link" href="velvet-door-final-web.mp4" download="the-velvet-door-film.mp4">Download the trailer film</a>
+</div>
 </section>
 
 <section class="note-panel" id="programme-start" style="scroll-margin-top:1.2rem" aria-label="Two scripts">
@@ -409,7 +396,7 @@ Small is a choice — and so is large.<br>
 You want me small? Watch <em>this</em>.</p>
 <p class="stage"><em>(She drinks. She GROWS — past the table, past the mushroom, past the court's whole painted sky — and steps over the Queen's rage like a puddle, out through the looking-glass.)</em></p>
 <h2 id="scene-j3">SCENE J3 — THE ICE GARDEN (CUDDLES STABBY)</h2>
-<div class="trailer-frame player-frame"> <video id="iceGardenVideo" controls preload="metadata" playsinline aria-label="The Ice Garden — the film"> <source src="ice-garden-film-assembly-v5-web.mp4" type="video/mp4"> <p>Your browser can&rsquo;t play the film inline — <a href="ice-garden-film-assembly-v5-web.mp4">The Ice Garden film</a> is here as a file.</p> </video> <button class="fs-exit" type="button" aria-label="Exit full screen">✕ Exit full screen</button> </div> <div class="trailer-actions"><button class="play-btn secondary" type="button" data-fullscreen="iceGardenVideo">⛶ Full screen</button></div> <p class="trailer-caption"><strong>The Ice Garden</strong> — the film, in its flash-forward cut: the shadow part first, then the rewind to the carving, then her stone. One tune in three states — music box, rage, and the long wind-down. The score stays in MIDI, the way it was always meant to sound.</p>
+<p class="trailer-caption"><strong>The Ice Garden</strong> — the film, in its flash-forward cut: the shadow part first, then the rewind to the carving, then her stone. One tune in three states — music box, rage, and the long wind-down. The score stays in MIDI, the way it was always meant to sound.</p> <div class="trailer-actions"><button class="play-btn" type="button" data-play-film="1">▶ Watch The Ice Garden — in the player at the top ↑</button></div>
 <p><em>The quietest landing yet. A pastel suburb at golden hour. Topiary dancers in the hedges — every bush a girl mid-spin. Half-hidden among them, a small gravestone, its face re-carved so often the stone wears thin — never named, never spoken of, never explained. No song, at first. Then a music-box waltz, hesitant. POPPET, in full costume, on a manicured lawn. The NEIGHBORS stare from behind curtains.</em></p>
 <p><strong>POPPET:</strong><br>
 Somebody here sculpts the way I dance.<br>
@@ -1231,17 +1218,14 @@ Yours won't come. Have no fear.</p>
     var ao=new IntersectionObserver(checkAria,{rootMargin:'-25% 0px -45% 0px'});
     ao.observe(velvet); if(velvetLyrics) ao.observe(velvetLyrics);
   }
-  // --- Trailer ---
-  // The film carries the same song as the aria, so the two never play at
-  // once: when the trailer starts, the dock is silenced directly and the
-  // reel pauses — one sound at a time, always.
+  // --- The one player ---
+  // There is a single film player now: the trailer IS Film 1 of the reel,
+  // in the same frame as every scene after it. The old separate trailer
+  // player is gone, so nothing competes with the reel for sound or for
+  // full screen — one player, one playlist, full screen that carries
+  // through the whole chain. `trailer` stays as a null lookup so the
+  // older guards elsewhere simply find nothing to pause.
   var trailer=document.getElementById('trailerVideo');
-  if(trailer){
-    trailer.addEventListener('play',function(){
-      silenceDock();
-      if(reel && !reel.paused){ reelPlayWanted=false; reel.pause(); }
-    });
-  }
   // --- Film reel (daisy-chain playlist) ---
   // One player, a list of films. When a film ends, the player fades to
   // black, swaps in the next film in the series, fades back in and plays
@@ -1253,7 +1237,8 @@ Yours won't come. Have no fear.</p>
   var FILMS=[
     { title:'The Velvet Door', src:'velvet-door-final-web.mp4', poster:'trailer-poster.jpg', note:'The trailer — Poppet sings her opening aria as a film.' },
     { title:'The Ice Garden', src:'ice-garden-film-assembly-v5-web.mp4', poster:'', note:'The shadow part first, then the rewind to the carving, then her stone.' },
-    { title:'The Madhouse Circus', src:'madhouse-circus-film.mp4', poster:'madhouse-poster.jpg', note:'Wonderland under the big top — the Hatter\u2019s tea party, the Caterpillar\u2019s toll, and the Cheshire Cat\u2019s knives.' }
+    { title:'The Madhouse Circus', src:'madhouse-circus-film.mp4', poster:'madhouse-poster.jpg', note:'Wonderland under the big top — the Hatter\u2019s tea party, the Caterpillar\u2019s toll, and the Cheshire Cat\u2019s knives.' },
+    { title:'The Mending — The Finale', src:'the-mending-film.mp4', poster:'mending-poster.jpg', note:'The Phantom\u2019s finale — Poppet\u2019s hands do the repair, his only song is grief, and the lovers step through the door.' }
   ];
   var reel=document.getElementById('reelVideo');
   var reelTitle=document.getElementById('reelTitle'), reelStatus=document.getElementById('reelStatus');
@@ -1402,14 +1387,15 @@ Yours won't come. Have no fear.</p>
       document.getElementById('films').scrollIntoView({behavior: reduceMotion?'auto':'smooth', block:'start'});
       startReel(true);
     }); }
-    // The “Play All” button up in the trailer section starts the reel
-    // DOWN HERE — the films play in this player, below the trailer, not
-    // in the trailer's own frame. So the tap brings the listener down to
-    // the player first, then starts the chain: the button's promise and
-    // the place the films actually play are the same place.
-    document.querySelectorAll('[data-play-all]').forEach(function(b){ b.addEventListener('click',function(){
+    // “Watch this film” buttons elsewhere in the programme (for instance
+    // in the Ice Garden scene) play their film in THIS one player: the
+    // tap brings the listener up to the player and starts that film
+    // there — so a later scene can be reached directly, without sitting
+    // through the trailer or anything before it.
+    document.querySelectorAll('[data-play-film]').forEach(function(b){ b.addEventListener('click',function(){
       document.getElementById('films').scrollIntoView({behavior: reduceMotion?'auto':'smooth', block:'start'});
-      startReel(true);
+      reelStarted=true; reel.classList.remove('fading'); reelAdvancing=false;
+      loadReelFilm(parseInt(b.getAttribute('data-play-film'),10), true);
     }); });
     [score,aria].forEach(function(el){ el.addEventListener('playing',function(){ if(reel && !reel.paused){ reelPlayWanted=false; reel.pause(); } if(trailer && !trailer.paused) trailer.pause(); }); });
     reel.addEventListener('timeupdate',function(){
