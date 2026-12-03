@@ -1229,7 +1229,9 @@ Yours won't come. Have no fear.</p>
   // --- Film reel (daisy-chain playlist) ---
   // One player, a list of films. When a film ends, the player fades to
   // black, swaps in the next film in the series, fades back in and plays
-  // it — no second tap needed. Nothing is stitched into one heavy file,
+  // it — no second tap needed. When the last film ends, the reel wraps
+  // back to the first and keeps playing until the listener pauses it.
+  // Nothing is stitched into one heavy file,
   // so phones load one short film at a time. If a film in the list can't
   // load in this edition, the reel says so and moves on to the next one
   // rather than stalling. Like the trailer, the reel and the music dock
@@ -1327,13 +1329,21 @@ Yours won't come. Have no fear.</p>
     }
     renderReel(statusText!=null?statusText:film.note);
     if(autoplay){ tryPlayReel(); }
-    preloadReelFilm(reelIndex+1);
+    preloadReelFilm((reelIndex+1)%FILMS.length);
   }
   function advanceReel(){
     if(reelAdvancing) return;
     var next=reelIndex+1;
     while(next<FILMS.length && reelFailed[next]) next++;
-    if(next>=FILMS.length){ renderReel('That\u2019s the last film — the reel rests there, ready to run again from the top.'); return; }
+    if(next>=FILMS.length){
+      // The last film has ended: the reel loops. Wrap to the first film
+      // that can play and keep going — finish one, get to the next, and
+      // when the last one ends, begin again at the beginning. The reel
+      // only rests here if every earlier film has failed to load.
+      next=0;
+      while(next<reelIndex && reelFailed[next]) next++;
+      if(next>=reelIndex){ renderReel('That\u2019s the last film — the reel rests there, ready to run again from the top.'); return; }
+    }
     reelAdvancing=true;
     // Start the next film NOW, inside this 'ended' moment — asking the
     // browser to play before any timer or fade delay gives the handoff its
@@ -1362,8 +1372,9 @@ Yours won't come. Have no fear.</p>
     reel.addEventListener('pause',function(){ renderReel(); });
     reel.addEventListener('ended',function(){
       renderReel();
-      if(reelIndex<FILMS.length-1){ advanceReel(); }
-      else { renderReel('That\u2019s the last film — the reel rests there, ready to run again from the top.'); }
+      // advanceReel wraps at the end of the list, so the last film
+      // hands straight back to the first and the reel keeps playing.
+      advanceReel();
     });
     reel.addEventListener('error',function(){
       if(!reelStarted) return;
