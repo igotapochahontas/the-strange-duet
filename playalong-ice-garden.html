@@ -32,6 +32,7 @@
   }
   .notename { font-size:2.6em; line-height:1.1; color:#ffe9b0; margin:.15em 0 0; min-height:1.1em; }
   .tinename { font-size:1.15em; color:#f3e9d2; margin:0 0 .3em; min-height:1.4em; }
+  .valuename { font-size:.95em; color:#cbbf9f; margin:0; min-height:1.3em; font-style:italic; }
   .controls {
     display:flex; flex-wrap:wrap; align-items:center; gap:.8em 1.2em;
     margin-top:.9em; background:#1a1a1a; border:1px solid #3a3a3a; border-radius:.4em;
@@ -60,7 +61,7 @@
 <body>
 
 <h1>The Ice Garden — Play-Along</h1>
-<p>Press play. Bars fall onto the tine to pluck, and the staff shows each note as it sounds. Tip: turn your phone sideways for the full layout.</p>
+<p>Press play. Bars fall onto the tine to pluck, and the staff shows each note as it sounds. Tip: turn your phone sideways for the full layout. If the stage looks upside down against the kalimba in your hands, tap <strong>Flip view</strong> — the tines hang from the top, tips toward you, like the instrument itself.</p>
 
 <div class="mainrow">
   <div class="stagewrap">
@@ -84,16 +85,19 @@
         <text id="flatmark" x="104" y="0" font-size="34" fill="#ffe9b0" font-family="Georgia, serif" style="display:none">&#9837;</text>
         <ellipse id="notehead" cx="128" cy="88" rx="8.5" ry="6" fill="#ffe9b0" transform="rotate(-18 128 88)"/>
         <line id="notestem" x1="135.5" y1="88" x2="135.5" y2="52" stroke="#ffe9b0" stroke-width="2"/>
+        <circle id="dotmark" cx="147" cy="88" r="2.6" fill="#ffe9b0" style="display:none"/>
       </g>
     </svg>
     <p class="notename" id="notename">&mdash;</p>
     <p class="tinename" id="tinename">Ready</p>
+    <p class="valuename" id="valuename"></p>
   </div>
 </div>
 
 <div class="controls">
   <button id="playbtn" type="button">&#9654; Play</button>
   <button id="restartbtn" type="button">&#8634; Restart</button>
+  <button id="flipbtn" type="button">&#8645; Flip view</button>
   <div class="speedbox">
     <label for="speed">Speed: <span id="speedval">100%</span></label>
     <input type="range" id="speed" min="25" max="100" step="1" value="100">
@@ -163,12 +167,14 @@
   var speed = 1.0;
   var lastTs = null;
   var flashes = {}; // tine index -> beat at which it last sounded
+  var flipped = false; // true = player's-eye view: tines hang from the top, tips down
 
   // ---------- DOM ----------
   var canvas = document.getElementById('stage');
   var ctx = canvas.getContext('2d');
   var playBtn = document.getElementById('playbtn');
   var restartBtn = document.getElementById('restartbtn');
+  var flipBtn = document.getElementById('flipbtn');
   var speedInput = document.getElementById('speed');
   var speedVal = document.getElementById('speedval');
   var noteNameEl = document.getElementById('notename');
@@ -178,11 +184,13 @@
   var noteStem = document.getElementById('notestem');
   var flatMark = document.getElementById('flatmark');
   var restMark = document.getElementById('restmark');
+  var dotMark = document.getElementById('dotmark');
+  var valueNameEl = document.getElementById('valuename');
 
   // ---------- Staff ----------
   // Bottom line (E4) at y=88, line spacing 11, so one diatonic step = 5.5.
   function staffY(step) { return 88 - step * 5.5; }
-  function showNote(tine) {
+  function showNote(tine, dur) {
     var y = staffY(tine.step);
     restMark.style.display = 'none';
     noteGroup.style.display = '';
@@ -190,6 +198,23 @@
     noteHead.setAttribute('transform', 'rotate(-18 128 ' + y + ')');
     noteStem.setAttribute('y1', y);
     noteStem.setAttribute('y2', y - 36);
+    if (dur >= 3) {
+      // Dotted half note: hollow head, stem, augmentation dot.
+      noteHead.setAttribute('fill', '#1a1a1a');
+      noteHead.setAttribute('stroke', '#ffe9b0');
+      noteHead.setAttribute('stroke-width', '2');
+      // Dot sits in a space: if the head is on a line (even step), use the space above it.
+      var dotY = (tine.step % 2 === 0) ? y - 5.5 : y;
+      dotMark.setAttribute('cy', dotY);
+      dotMark.style.display = '';
+      valueNameEl.textContent = 'Dotted half note';
+    } else {
+      // Quarter note: filled head, stem.
+      noteHead.setAttribute('fill', '#ffe9b0');
+      noteHead.setAttribute('stroke', 'none');
+      dotMark.style.display = 'none';
+      valueNameEl.textContent = 'Quarter note';
+    }
     if (tine.flat) {
       flatMark.style.display = '';
       flatMark.setAttribute('y', y + 8);
@@ -204,6 +229,7 @@
     restMark.style.display = '';
     noteNameEl.innerHTML = '&mdash;';
     tineNameEl.textContent = 'Ready';
+    valueNameEl.textContent = '';
   }
 
   // ---------- Audio ----------
@@ -270,6 +296,8 @@
       });
     }
     var fallTop = 6;
+    ctx.save();
+    if (flipped) { ctx.translate(0, H); ctx.scale(1, -1); }
     // pixels per beat: lead of LEAD_BEATS fills the fall zone of the shortest tine
     var minTop = Math.min.apply(null, tineGeom.map(function (g) { return g.top; }));
     var ppb = (minTop - fallTop) / LEAD_BEATS;
@@ -337,12 +365,7 @@
         ctx.fill();
         ctx.restore();
       }
-      // letter label near top of tine
-      ctx.fillStyle = '#2a2519';
-      ctx.font = 'bold ' + Math.max(11, Math.min(16, tg.w * 0.42)) + 'px Georgia, serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(tine.label, tg.x + tg.w / 2, tg.top + 20);
-      // number in a circle at the base
+      // number circle at the base (text drawn in the upright pass below)
       var cx = tg.x + tg.w / 2, cy = tg.bottom - 16, cr = Math.min(12, tg.w * 0.34);
       ctx.beginPath();
       ctx.arc(cx, cy, cr, 0, Math.PI * 2);
@@ -351,10 +374,24 @@
       ctx.lineWidth = 1.4;
       ctx.strokeStyle = '#2a2519';
       ctx.stroke();
+    }
+    ctx.restore();
+
+    // Labels — always upright, at the mirrored position when flipped.
+    for (var k = 0; k < n; k++) {
+      var lg = tineGeom[k], lt = TINES[k];
+      var lx = lg.x + lg.w / 2;
       ctx.fillStyle = '#2a2519';
-      ctx.font = 'bold ' + (cr * 1.05) + 'px Georgia, serif';
+      ctx.textAlign = 'center';
+      // letter near the tine's tip
+      ctx.font = 'bold ' + Math.max(11, Math.min(16, lg.w * 0.42)) + 'px Georgia, serif';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText(lt.label, lx, flipped ? (H - lg.top - 5) : (lg.top + 20));
+      // number inside its circle
+      var lcy = lg.bottom - 16, lcr = Math.min(12, lg.w * 0.34);
+      ctx.font = 'bold ' + (lcr * 1.05) + 'px Georgia, serif';
       ctx.textBaseline = 'middle';
-      ctx.fillText(tine.num, cx, cy + 0.5);
+      ctx.fillText(lt.num, lx, (flipped ? (H - lcy) : lcy) + 0.5);
       ctx.textBaseline = 'alphabetic';
     }
   }
@@ -364,7 +401,7 @@
     var tine = TINES[ev.tine];
     pluck(tine.freq, ev.dur);
     flashes[ev.tine] = currentBeat;
-    showNote(tine);
+    showNote(tine, ev.dur);
   }
   function frame(ts) {
     if (lastTs === null) lastTs = ts;
@@ -407,6 +444,9 @@
     reset();
     playing = true;
     playBtn.innerHTML = '&#10073;&#10073; Pause';
+  });
+  flipBtn.addEventListener('click', function () {
+    flipped = !flipped;
   });
   speedInput.addEventListener('input', function () {
     speed = parseInt(speedInput.value, 10) / 100;
