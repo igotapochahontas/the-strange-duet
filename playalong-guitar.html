@@ -67,7 +67,7 @@
 <body>
 
 <h1>Guitar Play-Along</h1>
-<p>Press play. On the chord songs, blocks fall toward the strum line &mdash; one block for every strum, the first landing exactly when the chord changes, so the gaps between blocks are the rhythm itself &mdash; and the box on the right shows the shape to hold. Flip <strong>Mode</strong> to Arpeggio and each chord breaks into single plucks, root &ndash; fifth &ndash; octave &ndash; fifth, the string lighting up in the box as it sounds. The two melody songs drop note bars onto a fretboard instead: the bar lands on the very string and fret to play, and the staff keeps the note&rsquo;s name and value beside it. Slow any of it down with the speed slider &mdash; it works mid-song. <strong>Next song</strong> cycles through every tune.</p>
+<p>Press play. On the chord songs, blocks fall toward the strum line &mdash; one block for every single strum, each lettered <strong>D</strong> for a down strum or <strong>U</strong> for an up strum, the first landing exactly when the chord changes. The blocks spell the strum pattern just as your hand plays it, and the empty spaces between them are the rests &mdash; the spacing is the rhythm &mdash; and the box on the right shows the shape to hold. Flip <strong>Mode</strong> to Arpeggio and each chord breaks into single plucks, root &ndash; fifth &ndash; octave &ndash; fifth, the string lighting up in the box as it sounds. The two melody songs drop note bars onto a fretboard instead: the bar lands on the very string and fret to play, and the staff keeps the note&rsquo;s name and value beside it. Slow any of it down with the speed slider &mdash; it works mid-song. <strong>Next song</strong> cycles through every tune.</p>
 
 <div class="mainrow">
   <div class="stagewrap">
@@ -150,12 +150,16 @@
 
   // Strum mode: the strums inside one chord, as data. The audio events AND
   // the falling bars are both built from this one list, so what Chris hears
-  // and what he sees can never disagree. offset = beats after the chord
-  // starts; kind 'down' is the full strum (full-width bar, chord name on
-  // it), 'down-up' is the quieter heartbeat flick (narrower, dimmer bar).
+  // and what he sees can never disagree. One entry per strum, each at its
+  // own moment: offset = beats after the chord starts, dir = 'D' (down
+  // strum) or 'U' (up strum). The pattern spells D … D U: the full down
+  // strum on the change, then the heartbeat as two separate strums — a
+  // light D on beat 3 and a U half a beat later. Every entry gets its own
+  // bar lettered with its dir; the gaps between bars are the rests.
   var STRUM_PATTERN = [
-    { offset: 0, gain: 1.0, kind: 'down' },
-    { offset: 2, gain: 0.4, kind: 'down-up' }
+    { offset: 0,   dir: 'D', gain: 1.0 },
+    { offset: 2,   dir: 'D', gain: 0.4 },
+    { offset: 2.5, dir: 'U', gain: 0.35 }
   ];
   var STRUM_GAP = 0.12; // fraction of each strum's slot left empty between bars
 
@@ -181,7 +185,7 @@
     {
       kind: 'chords',
       title: 'The Mending — the power-chord loop',
-      note: 'One shape, slid around the neck \u2014 the same four power chords that carry the whole song, one chord per line. A full strum lands on each change, and the soft heartbeat flick (down \u2026 down-up) answers halfway through each chord \u2014 the guide\u2019s stage two.',
+      note: 'One shape, slid around the neck \u2014 the same four power chords that carry the whole song, one chord per line. A full down strum (D) lands on each change; halfway through each chord the soft heartbeat answers as two separate strums \u2014 a light D, then a U half a beat later \u2014 the guide\u2019s stage two, spelled out letter by letter.',
       progression: ['D5', 'G5', 'C5', 'F5'],
       beatsPerChord: 4,
       cycles: 4,
@@ -190,7 +194,7 @@
     {
       kind: 'chords',
       title: 'The Velvet Door — the verse loop',
-      note: 'Your porch chart\u2019s verse changes. Bb5 is the one new shape \u2014 D5\u2019s shape slid all the way down to the 1st fret \u2014 and A5 is the lazy open one. One chord per line, same heartbeat flick halfway through.',
+      note: 'Your porch chart\u2019s verse changes. Bb5 is the one new shape \u2014 D5\u2019s shape slid all the way down to the 1st fret \u2014 and A5 is the lazy open one. One chord per line, same heartbeat halfway through: a light D, then a U half a beat later.',
       progression: ['D5', 'Bb5', 'F5', 'A5'],
       beatsPerChord: 4,
       cycles: 4,
@@ -244,9 +248,9 @@
           for (var j = 0; j < STRUM_PATTERN.length; j++) {
             var pe = STRUM_PATTERN[j];
             var slotEnd = (j + 1 < STRUM_PATTERN.length) ? STRUM_PATTERN[j + 1].offset : song.beatsPerChord;
-            snd.push({ beat: b + pe.offset, kind: 'strum', name: name, vol: pe.gain, up: pe.kind === 'down-up' });
+            snd.push({ beat: b + pe.offset, kind: 'strum', name: name, vol: pe.gain, up: pe.dir === 'U' });
             strums.push({ start: b + pe.offset, dur: (slotEnd - pe.offset) * (1 - STRUM_GAP),
-                          name: name, pos: i, cycle: c, main: pe.kind === 'down', label: pe.kind });
+                          name: name, pos: i, cycle: c, main: pe.offset === 0, label: pe.dir });
           }
         }
         b += song.beatsPerChord;
@@ -482,29 +486,39 @@
     }
     if (audioCtx.state === 'suspended') audioCtx.resume();
   }
-  function pluckString(freq, t, vol) {
+  function pluckString(freq, t, vol, cutoff, decay) {
     var osc = audioCtx.createOscillator();
     osc.type = 'triangle';
     osc.frequency.value = freq;
     var flt = audioCtx.createBiquadFilter();
     flt.type = 'lowpass';
-    flt.frequency.value = 2400;
+    flt.frequency.value = cutoff || 2400;
     flt.Q.value = 0.4;
+    var ring = decay || 1.7;
     var g = audioCtx.createGain();
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(0.5 * vol, t + 0.006);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + ring);
     osc.connect(flt); flt.connect(g); g.connect(master);
-    osc.start(t); osc.stop(t + 1.8);
+    osc.start(t); osc.stop(t + ring + 0.1);
   }
   function strum(name, vol, up) {
     if (!audioCtx) return;
     var t0 = audioCtx.currentTime;
     var notes = CHORDS[name].notes.slice();
-    if (up) notes.reverse(); // an up-flick meets the high strings first
-    notes.forEach(function (freq, i) {
-      pluckString(freq, t0 + i * 0.035, vol);
-    });
+    if (up) {
+      // An up strum: the pick meets the high strings first, and the sound
+      // is thinner and brighter — strings voiced in reverse order (high
+      // to low), a tighter stagger, a higher filter cutoff, shorter ring.
+      notes.reverse();
+      notes.forEach(function (freq, i) {
+        pluckString(freq, t0 + i * 0.022, vol, 3600, 1.1);
+      });
+    } else {
+      notes.forEach(function (freq, i) {
+        pluckString(freq, t0 + i * 0.035, vol);
+      });
+    }
   }
 
   // ---------- Canvas ----------
@@ -578,9 +592,11 @@
       });
     } else {
       // Falling strum blocks — one per strum in STRUM_PATTERN, built from
-      // the same data as the audio. The full down-strum is full width and
-      // carries the chord name; the down-up flick is narrower and dimmer,
-      // and the empty gap between bars is the rhythm's spacing.
+      // the same data as the audio. The chord-change strum is full width
+      // and carries the chord name plus its letter; each later strum is
+      // narrower and dimmer and carries just its letter, D or U. A bar's
+      // length runs to the next strum, so the empty gaps between bars are
+      // the rests — the spacing IS the rhythm.
       STRUM_EVENTS.forEach(function (ev) {
         var untilStart = ev.start - currentBeat;
         var untilEnd = (ev.start + ev.dur) - currentBeat;
@@ -603,7 +619,8 @@
         roundBar(bx, topY, bw, bottomY, 8);
         ctx.fill();
         ctx.restore();
-        // label on the block: chord name on the full strum, kind on the flick
+        // label on the block: chord name + letter on the change strum
+        // ("D5 · D"); just the letter, bold and plain, on each later strum
         var midY = (topY + bottomY) / 2;
         if (bottomY > 26 && topY < H - 10) {
           var ty = Math.max(26, Math.min(H - 14, midY));
@@ -612,9 +629,9 @@
           ctx.textBaseline = 'middle';
           if (ev.main) {
             ctx.font = 'bold 30px Georgia, serif';
-            ctx.fillText(ev.name, W / 2, ty);
+            ctx.fillText(ev.name + ' \u00B7 ' + ev.label, W / 2, ty);
           } else {
-            ctx.font = 'italic 15px Georgia, serif';
+            ctx.font = 'bold 20px Georgia, serif';
             ctx.fillText(ev.label, W / 2, ty);
           }
           ctx.textBaseline = 'alphabetic';
