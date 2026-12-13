@@ -67,7 +67,7 @@
 <body>
 
 <h1>Guitar Play-Along</h1>
-<p>Press play. On the chord songs, blocks fall toward the strum line &mdash; one block for every single strum, each lettered <strong>D</strong> for a down strum or <strong>U</strong> for an up strum, the first landing exactly when the chord changes. The blocks spell the strum pattern just as your hand plays it, and the empty spaces between them are the rests &mdash; the spacing is the rhythm &mdash; and the box on the right shows the shape to hold. Flip <strong>Mode</strong> to Arpeggio and each chord breaks into single plucks, root &ndash; fifth &ndash; octave &ndash; fifth, the string lighting up in the box as it sounds. The two melody songs drop note bars onto a fretboard instead: the bar lands on the very string and fret to play, and the staff keeps the note&rsquo;s name and value beside it. Slow any of it down with the speed slider &mdash; it works mid-song. <strong>Next song</strong> cycles through every tune.</p>
+<p>Press play. On the chord songs, blocks fall toward the strum line &mdash; one solid block for every strum that actually hits the strings, each lettered <strong>D</strong> for a down strum or <strong>U</strong> for an up strum, the first landing exactly when the chord changes. But your strumming hand never stops: it keeps swinging down and up on every half-beat, like a pendulum, whether it touches the strings or not. So the faint outline letters falling between the blocks are those silent swings &mdash; the hand still moving through a <strong>D</strong> or a <strong>U</strong> and hitting nothing. The chart shows the whole motion, not just the hits: solid bars sound, ghost letters pass through, and the spacing between them all is the rhythm &mdash; and the box on the right shows the shape to hold. Flip <strong>Mode</strong> to Arpeggio and each chord breaks into single plucks, root &ndash; fifth &ndash; octave &ndash; fifth, the string lighting up in the box as it sounds. The two melody songs drop note bars onto a fretboard instead: the bar lands on the very string and fret to play, and the staff keeps the note&rsquo;s name and value beside it. Slow any of it down with the speed slider &mdash; it works mid-song. <strong>Next song</strong> cycles through every tune.</p>
 
 <div class="mainrow">
   <div class="stagewrap">
@@ -148,20 +148,31 @@
   var STRING_LABELS = ['e', 'B', 'G', 'D', 'A', 'E'];
   var ARP_PATTERN = [0, 1, 2, 1]; // root → fifth → octave → fifth
 
-  // Strum mode: the strums inside one chord, as data. The audio events AND
-  // the falling bars are both built from this one list, so what Chris hears
-  // and what he sees can never disagree. One entry per strum, each at its
-  // own moment: offset = beats after the chord starts, dir = 'D' (down
-  // strum) or 'U' (up strum). The pattern spells D … D U: the full down
-  // strum on the change, then the heartbeat as two separate strums — a
-  // light D on beat 3 and a U half a beat later. Every entry gets its own
-  // bar lettered with its dir; the gaps between bars are the rests.
-  var STRUM_PATTERN = [
-    { offset: 0,   dir: 'D', gain: 1.0 },
-    { offset: 2,   dir: 'D', gain: 0.4 },
-    { offset: 2.5, dir: 'U', gain: 0.35 }
+  // Strum mode: the strumming hand NEVER stops. It swings down and up on
+  // every eighth note like a pendulum — D U D U D U D U across the chord —
+  // whether or not it touches the strings. HAND_PATTERN is that complete
+  // hand motion: 8 slots per chord, one per half-beat. A slot with
+  // hit: true is a strum that sounds (it gets an audio event and a solid
+  // falling bar); a slot with hit: false is a GHOST — the hand swings
+  // through and touches nothing (no sound, just a faint outline letter
+  // falling in the lane). The audio events, the hit bars AND the ghost
+  // markers are all built from this one list, so what Chris hears, what
+  // hits, and what merely moves can never disagree. The sounding pattern
+  // still spells D … D U: the full down strum on the change (offset 0),
+  // then the heartbeat — a light D on beat 3 (offset 2) and a U half a
+  // beat later (offset 2.5). Read whole, one chord's hand motion is:
+  // D (ghost u) (ghost d) (ghost u) D U (ghost d) (ghost u).
+  var HAND_PATTERN = [
+    { offset: 0,   dir: 'D', hit: true,  gain: 1.0 },
+    { offset: 0.5, dir: 'U', hit: false },
+    { offset: 1,   dir: 'D', hit: false },
+    { offset: 1.5, dir: 'U', hit: false },
+    { offset: 2,   dir: 'D', hit: true,  gain: 0.4 },
+    { offset: 2.5, dir: 'U', hit: true,  gain: 0.35 },
+    { offset: 3,   dir: 'D', hit: false },
+    { offset: 3.5, dir: 'U', hit: false }
   ];
-  var STRUM_GAP = 0.12; // fraction of each strum's slot left empty between bars
+  var STRUM_GAP = 0.12; // fraction of each hit's slot left empty between bars
 
   // ---------- Melody notes (songs 3–4) ----------
   // step = diatonic steps above E4, for staff placement (as on the kalimba page).
@@ -224,11 +235,11 @@
       beatSeconds: 0.48, startBeat: -5, leadBeats: 5
     }
   ];
-  var EVENTS = [], SOUND_EVENTS = [], ARP_EVENTS = [], STRUM_EVENTS = [], END_BEAT = 0, songIdx = 0;
+  var EVENTS = [], SOUND_EVENTS = [], ARP_EVENTS = [], STRUM_EVENTS = [], GHOST_EVENTS = [], END_BEAT = 0, songIdx = 0;
   var arpMode = false;
 
   function buildChordSong(song) {
-    var evs = [], snd = [], arp = [], strums = [], b = 0;
+    var evs = [], snd = [], arp = [], strums = [], ghosts = [], b = 0;
     for (var c = 0; c < song.cycles; c++) {
       for (var i = 0; i < song.progression.length; i++) {
         var name = song.progression[i];
@@ -242,22 +253,33 @@
             snd.push({ beat: b + k, kind: 'pluck', freq: pl.f, stringIdx: pl.s, vol: 0.95 });
           }
         } else {
-          // One sound and one falling bar per strum in STRUM_PATTERN.
-          // A bar's length runs to the next strum (or the chord's end),
-          // shortened by STRUM_GAP so the spacing reads as rhythm.
-          for (var j = 0; j < STRUM_PATTERN.length; j++) {
-            var pe = STRUM_PATTERN[j];
-            var slotEnd = (j + 1 < STRUM_PATTERN.length) ? STRUM_PATTERN[j + 1].offset : song.beatsPerChord;
-            snd.push({ beat: b + pe.offset, kind: 'strum', name: name, vol: pe.gain, up: pe.dir === 'U' });
-            strums.push({ start: b + pe.offset, dur: (slotEnd - pe.offset) * (1 - STRUM_GAP),
-                          name: name, pos: i, cycle: c, main: pe.offset === 0, label: pe.dir });
+          // The whole hand pattern, from HAND_PATTERN: hit slots get one
+          // sound and one falling bar each; ghost slots get only a faint
+          // marker — the hand moves, the strings stay silent. A hit bar's
+          // length runs to the next HIT (or the chord's end), shortened by
+          // STRUM_GAP so the spacing reads as rhythm.
+          var hits = [];
+          for (var h = 0; h < HAND_PATTERN.length; h++) {
+            if (HAND_PATTERN[h].hit) hits.push(HAND_PATTERN[h]);
+          }
+          for (var j = 0; j < HAND_PATTERN.length; j++) {
+            var slot = HAND_PATTERN[j];
+            if (slot.hit) {
+              var hi = hits.indexOf(slot);
+              var slotEnd = (hi + 1 < hits.length) ? hits[hi + 1].offset : song.beatsPerChord;
+              snd.push({ beat: b + slot.offset, kind: 'strum', name: name, vol: slot.gain, up: slot.dir === 'U' });
+              strums.push({ start: b + slot.offset, dur: (slotEnd - slot.offset) * (1 - STRUM_GAP),
+                            name: name, pos: i, cycle: c, main: slot.offset === 0, label: slot.dir });
+            } else {
+              ghosts.push({ start: b + slot.offset, name: name, pos: i, cycle: c, label: slot.dir });
+            }
           }
         }
         b += song.beatsPerChord;
       }
     }
     snd.sort(function (a, b2) { return a.beat - b2.beat; });
-    return { events: evs, sounds: snd, arp: arp, strums: strums, end: b + 2 };
+    return { events: evs, sounds: snd, arp: arp, strums: strums, ghosts: ghosts, end: b + 2 };
   }
 
   function buildMelodySong(song) {
@@ -271,7 +293,7 @@
       });
     }
     evs.sort(function (a, b2) { return a.start - b2.start; });
-    return { events: evs, sounds: [], arp: [], strums: [], end: song.passes * passLen + (song.passes - 1) * song.rest + 2 };
+    return { events: evs, sounds: [], arp: [], strums: [], ghosts: [], end: song.passes * passLen + (song.passes - 1) * song.rest + 2 };
   }
 
   // ---------- State ----------
@@ -591,12 +613,13 @@
         }
       });
     } else {
-      // Falling strum blocks — one per strum in STRUM_PATTERN, built from
+      // Falling strum blocks — one per HIT in HAND_PATTERN, built from
       // the same data as the audio. The chord-change strum is full width
-      // and carries the chord name plus its letter; each later strum is
+      // and carries the chord name plus its letter; each later hit is
       // narrower and dimmer and carries just its letter, D or U. A bar's
-      // length runs to the next strum, so the empty gaps between bars are
-      // the rests — the spacing IS the rhythm.
+      // length runs to the next hit, so the empty gaps between bars are
+      // the rests — the spacing IS the rhythm. (The ghost letters for
+      // the hand's silent swings are drawn right after these bars.)
       STRUM_EVENTS.forEach(function (ev) {
         var untilStart = ev.start - currentBeat;
         var untilEnd = (ev.start + ev.dur) - currentBeat;
@@ -636,6 +659,30 @@
           }
           ctx.textBaseline = 'alphabetic';
         }
+      });
+
+      // Ghost markers — the hand still swinging, touching nothing. At
+      // each ghost slot a lone letter (D or U) falls in the same lane and
+      // crosses the strum line at its exact moment: outline only, no
+      // fill, no solid bar, far fainter than even the lightest hit bar.
+      // The pattern shown is the whole hand motion, not just the hits.
+      GHOST_EVENTS.forEach(function (ev) {
+        var untilStart = ev.start - currentBeat;
+        if (untilStart < -0.5 || untilStart > LEAD_BEATS) return;
+        var y = strikeY - untilStart * ppb;
+        if (y < 14 || y > H - 6) return;
+        var chord = CHORDS[ev.name];
+        var crossing = Math.abs(untilStart) < 0.25;
+        ctx.save();
+        ctx.globalAlpha = crossing ? 0.6 : 0.34;
+        ctx.strokeStyle = chord.color;
+        ctx.lineWidth = 1;
+        ctx.font = 'bold 15px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.strokeText(ev.label, W / 2, y);
+        ctx.restore();
+        ctx.textBaseline = 'alphabetic';
       });
     }
 
@@ -883,6 +930,7 @@
     SOUND_EVENTS = built.sounds;
     ARP_EVENTS = built.arp;
     STRUM_EVENTS = built.strums;
+    GHOST_EVENTS = built.ghosts;
     END_BEAT = built.end;
     BEAT_SECONDS = song.beatSeconds;
     START_BEAT = song.startBeat;
