@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guitar Play-Along</title>
+<style>
+  html { background:#111; }
+  body {
+    background:#111; color:#f3e9d2;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size:19px; line-height:1.55;
+    margin:0 auto; max-width:64em; padding:1em 1em 3em;
+    overflow-x:hidden;
+  }
+  h1 { font-size:1.7em; line-height:1.25; margin:.4em 0 .2em; color:#ffe9b0; }
+  h2 { font-size:1.25em; margin:.2em 0 .4em; color:#ffd98a; }
+  p { margin:.6em 0; }
+  nav { font-size:1.05em; margin:1.4em 0 0; }
+  nav a, a { color:#9fd0ff; }
+  nav a { display:inline-block; padding:.45em .7em; margin:.15em .3em .15em 0; border:1px solid #555; border-radius:.4em; text-decoration:none; background:#1c1c1c; }
+  .mainrow { display:flex; gap:1em; align-items:stretch; margin-top:.8em; }
+  .stagewrap { flex:0 0 72%; min-width:0; }
+  .staffpanel {
+    flex:1 1 auto; min-width:0;
+    background:#1a1a1a; border:1px solid #3a3a3a; border-radius:.4em;
+    padding:.7em .8em; text-align:center;
+  }
+  canvas#stage {
+    display:block; width:100%; height:420px;
+    background:#141414; border:1px solid #3a3a3a; border-radius:.4em;
+  }
+  .chordname { font-size:2.6em; line-height:1.1; color:#ffe9b0; margin:.15em 0 0; min-height:1.1em; }
+  .chordstatus { font-size:1.05em; color:#f3e9d2; margin:0 0 .3em; min-height:1.4em; }
+  .valuename { font-size:.95em; color:#cbbf9f; margin:0; min-height:1.3em; font-style:italic; }
+  .loopstrip { display:flex; flex-wrap:wrap; gap:.5em; margin-top:.7em; }
+  .chip {
+    flex:1 1 0; text-align:center; min-width:64px;
+    font-size:1.15em; padding:.4em .2em;
+    background:#1c1c1c; color:#cbbf9f; border:1px solid #555; border-radius:.4em;
+  }
+  .controls {
+    display:flex; flex-wrap:wrap; align-items:center; gap:.8em 1.2em;
+    margin-top:.9em; background:#1a1a1a; border:1px solid #3a3a3a; border-radius:.4em;
+    padding:.7em .9em;
+  }
+  button {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size:1.1em; padding:.6em 1.3em; min-height:52px; min-width:110px;
+    background:#2a2416; color:#ffe9b0; border:1px solid #8a6d2f; border-radius:.45em;
+    cursor:pointer;
+  }
+  button:active { background:#3a3216; }
+  .speedbox { display:flex; align-items:center; gap:.6em; flex:1 1 220px; }
+  .speedbox label { white-space:nowrap; }
+  input[type=range] { flex:1 1 auto; height:36px; accent-color:#ffd98a; }
+  .small { font-size:.82em; color:#cbbf9f; }
+  @media (max-width:700px) {
+    .mainrow { flex-direction:column; }
+    .staffpanel { order:-1; }
+    .stagewrap { flex:0 0 auto; }
+    canvas#stage { height:340px; }
+    .chordname { font-size:2em; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Guitar Play-Along</h1>
+<p>Press play. On the chord songs, blocks fall toward the strum line &mdash; the block lands exactly when the chord changes &mdash; and the box on the right shows the shape to hold. Flip <strong>Mode</strong> to Arpeggio and each chord breaks into single plucks, root &ndash; fifth &ndash; octave &ndash; fifth, the string lighting up in the box as it sounds. The two melody songs drop note bars onto a fretboard instead: the bar lands on the very string and fret to play, and the staff keeps the note&rsquo;s name and value beside it. Slow any of it down with the speed slider &mdash; it works mid-song. <strong>Next song</strong> cycles through every tune.</p>
+
+<div class="mainrow">
+  <div class="stagewrap">
+    <h2 id="songtitle">The Mending — the power-chord loop</h2>
+    <canvas id="stage"></canvas>
+    <div class="loopstrip" id="loopstrip"></div>
+  </div>
+  <div class="staffpanel">
+    <h2>Now playing</h2>
+    <p class="chordname" id="chordname">&mdash;</p>
+    <svg id="diagram" viewBox="0 0 220 158" width="100%" role="img" aria-label="Chord diagram for the current chord"></svg>
+    <svg id="staff" viewBox="0 0 200 120" width="100%" role="img" aria-label="Treble staff showing the current note" style="display:none">
+      <!-- treble staff: lines E4 G4 B4 D5 F5, bottom line y=88, spacing 11 -->
+      <g stroke="#8f8570" stroke-width="1.6">
+        <line x1="12" y1="44" x2="188" y2="44"/>
+        <line x1="12" y1="55" x2="188" y2="55"/>
+        <line x1="12" y1="66" x2="188" y2="66"/>
+        <line x1="12" y1="77" x2="188" y2="77"/>
+        <line x1="12" y1="88" x2="188" y2="88"/>
+      </g>
+      <text x="20" y="90" font-size="62" fill="#f3e9d2" font-family="Georgia, serif">&#119070;</text>
+      <!-- whole rest, shown in the Ready state -->
+      <rect id="restmark" x="118" y="55" width="20" height="6" fill="#f3e9d2"/>
+      <g id="notegroup" style="display:none">
+        <text id="flatmark" x="104" y="0" font-size="34" fill="#ffe9b0" font-family="Georgia, serif" style="display:none">&#9837;</text>
+        <ellipse id="notehead" cx="128" cy="88" rx="8.5" ry="6" fill="#ffe9b0" transform="rotate(-18 128 88)"/>
+        <line id="notestem" x1="135.5" y1="88" x2="135.5" y2="52" stroke="#ffe9b0" stroke-width="2"/>
+        <circle id="dotmark" cx="147" cy="88" r="2.6" fill="#ffe9b0" style="display:none"/>
+      </g>
+    </svg>
+    <p class="chordstatus" id="chordstatus">Ready</p>
+    <p class="valuename" id="valuename"></p>
+  </div>
+</div>
+
+<div class="controls">
+  <button id="playbtn" type="button">&#9654; Play</button>
+  <button id="restartbtn" type="button">&#8634; Restart</button>
+  <button id="modebtn" type="button">Mode: Strum</button>
+  <button id="nextbtn" type="button">Next song &#8594;</button>
+  <div class="speedbox">
+    <label for="speed">Speed: <span id="speedval">100%</span></label>
+    <input type="range" id="speed" min="25" max="100" step="1" value="100">
+  </div>
+</div>
+
+<p class="small" id="songnote"></p>
+
+<nav>
+  <a href="playalong-ice-garden.html">Kalimba play-along</a>
+  <a href="practice-guitar.html">Guitar practice</a>
+  <a href="index.html">&larr; Back to the programme</a>
+</nav>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- The chords ----------
+  // frets: strings high-e to low-E, as drawn top to bottom in the box.
+  // 'x' = muted, 0 = open string. notes: the three sounding notes, low to high.
+  // pluck: the same three notes low to high, for arpeggio mode —
+  // { n: note name, s: string index (e=0 … E=5), sl: string label, f: frequency }.
+  var CHORDS = {
+    'D5':  { frets: ['x', 'x', 7, 7, 5, 'x'],    notes: [146.83, 220.00, 293.66], color: '#ffd98a',
+             pluck: [ { n: 'D', s: 4, sl: 'A string', f: 146.83 }, { n: 'A', s: 3, sl: 'D string', f: 220.00 }, { n: 'D', s: 2, sl: 'G string', f: 293.66 } ] },
+    'G5':  { frets: ['x', 'x', 'x', 5, 5, 3],    notes: [98.00, 146.83, 196.00],  color: '#9fd0ff',
+             pluck: [ { n: 'G', s: 5, sl: 'E string', f: 98.00 }, { n: 'D', s: 4, sl: 'A string', f: 146.83 }, { n: 'G', s: 3, sl: 'D string', f: 196.00 } ] },
+    'C5':  { frets: ['x', 'x', 5, 5, 3, 'x'],    notes: [130.81, 196.00, 261.63], color: '#9fe8c1',
+             pluck: [ { n: 'C', s: 4, sl: 'A string', f: 130.81 }, { n: 'G', s: 3, sl: 'D string', f: 196.00 }, { n: 'C', s: 2, sl: 'G string', f: 261.63 } ] },
+    'F5':  { frets: ['x', 'x', 'x', 3, 3, 1],    notes: [87.31, 130.81, 174.61],  color: '#f2a7bb',
+             pluck: [ { n: 'F', s: 5, sl: 'E string', f: 87.31 }, { n: 'C', s: 4, sl: 'A string', f: 130.81 }, { n: 'F', s: 3, sl: 'D string', f: 174.61 } ] },
+    'Bb5': { frets: ['x', 'x', 3, 3, 1, 'x'],    notes: [116.54, 174.61, 233.08], color: '#c3aef0',
+             pluck: [ { n: 'B\u266D', s: 4, sl: 'A string', f: 116.54 }, { n: 'F', s: 3, sl: 'D string', f: 174.61 }, { n: 'B\u266D', s: 2, sl: 'G string', f: 233.08 } ] },
+    'A5':  { frets: ['x', 'x', 2, 2, 0, 'x'],    notes: [110.00, 164.81, 220.00], color: '#f7efdb',
+             pluck: [ { n: 'A', s: 4, sl: 'A string', f: 110.00 }, { n: 'E', s: 3, sl: 'D string', f: 164.81 }, { n: 'A', s: 2, sl: 'G string', f: 220.00 } ] }
+  };
+  var STRING_LABELS = ['e', 'B', 'G', 'D', 'A', 'E'];
+  var ARP_PATTERN = [0, 1, 2, 1]; // root → fifth → octave → fifth
+
+  // ---------- Melody notes (songs 3–4) ----------
+  // step = diatonic steps above E4, for staff placement (as on the kalimba page).
+  // string: 0 = high-e (top line in tab order), 1 = B. Colors match the kalimba page.
+  var GNOTES = {
+    'D4':  { label: 'D',      freq: 293.66, step: -1, color: '#ffd98a', string: 1, stringName: 'B string',      fret: 3 },
+    'E4':  { label: 'E',      freq: 329.63, step: 0,  color: '#a8c3a0', string: 0, stringName: 'High-e string', fret: 0 },
+    'F4':  { label: 'F',      freq: 349.23, step: 1,  color: '#9fe8c1', string: 0, stringName: 'High-e string', fret: 1 },
+    'G4':  { label: 'G',      freq: 392.00, step: 2,  color: '#9fd0ff', string: 0, stringName: 'High-e string', fret: 3 },
+    'A4':  { label: 'A',      freq: 440.00, step: 3,  color: '#f2a7bb', string: 0, stringName: 'High-e string', fret: 5 },
+    'Bb4': { label: 'B', flat: true, freq: 466.16, step: 4, color: '#c3aef0', string: 0, stringName: 'High-e string', fret: 6 },
+    'C5':  { label: 'C',      freq: 523.25, step: 5,  color: '#f7efdb', string: 0, stringName: 'High-e string', fret: 8 },
+    'D5':  { label: 'D',      freq: 587.33, step: 6,  color: '#ffd98a', string: 0, stringName: 'High-e string', fret: 10 }
+  };
+
+  // ---------- The songs ----------
+  // Chord songs: one progression of power chords, beatsPerChord beats each,
+  // turning for `cycles` full rounds, then stopping.
+  // Melody songs: each pass is a list of [note key, beats]; a null key is a rest.
+  var SONGS = [
+    {
+      kind: 'chords',
+      title: 'The Mending — the power-chord loop',
+      note: 'One shape, slid around the neck \u2014 the same four power chords that carry the whole song, one chord per line. A full strum lands on each change, and the soft heartbeat flick (down \u2026 down-up) answers halfway through each chord \u2014 the guide\u2019s stage two.',
+      progression: ['D5', 'G5', 'C5', 'F5'],
+      beatsPerChord: 4,
+      cycles: 4,
+      beatSeconds: 1.0, startBeat: -4, leadBeats: 10
+    },
+    {
+      kind: 'chords',
+      title: 'The Velvet Door — the verse loop',
+      note: 'Your porch chart\u2019s verse changes. Bb5 is the one new shape \u2014 D5\u2019s shape slid all the way down to the 1st fret \u2014 and A5 is the lazy open one. One chord per line, same heartbeat flick halfway through.',
+      progression: ['D5', 'Bb5', 'F5', 'A5'],
+      beatsPerChord: 4,
+      cycles: 4,
+      beatSeconds: 1.0, startBeat: -4, leadBeats: 10
+    },
+    {
+      kind: 'melody',
+      title: 'The Mending — the intro chime (single notes)',
+      note: 'The guide\u2019s music-box figures, moved to a single string \u2014 everything lives on the high-e string, frets 0\u201310, so your hand walks one line up the neck and back. B\u266D, the melody\u2019s signature note, is fret 6. Let each note ring out fully before the next; the fall breathes, with a rest before the climb.',
+      rest: 3, passes: 2,
+      pass: [
+        ['A4', 1], ['Bb4', 1], ['C5', 1], ['Bb4', 1], ['C5', 1],   // Figure 1: the chime
+        ['Bb4', 1], ['D5', 1], ['Bb4', 1],                          // Figure 2: the peak
+        ['A4', 1], ['G4', 2], [null, 1],                            // The fall, then a breath
+        ['E4', 1], ['G4', 1], ['E4', 1], ['F4', 1], ['E4', 1], ['F4', 1], ['G4', 1], ['A4', 3] // Figure 3: the climb
+      ],
+      beatSeconds: 0.48, startBeat: -5, leadBeats: 5
+    },
+    {
+      kind: 'melody',
+      title: 'The Velvet Door — the hook (single notes)',
+      note: 'The song\u2019s fingerprint, note for note: D \u2013 F \u2013 A \u2013 D \u2013 C \u2013 A \u2013 F \u2013 E \u2013 D. Only the D steps off the top string \u2014 it sits on the B string, fret 3 \u2014 and the last D is held. C natural and all, just like the kalimba page.',
+      rest: 2, passes: 2,
+      pass: [
+        ['D4', 1], ['F4', 1], ['A4', 1], ['D5', 1], ['C5', 1], ['A4', 1], ['F4', 1], ['E4', 1], ['D4', 3]
+      ],
+      beatSeconds: 0.48, startBeat: -5, leadBeats: 5
+    }
+  ];
+  var EVENTS = [], SOUND_EVENTS = [], ARP_EVENTS = [], END_BEAT = 0, songIdx = 0;
+  var arpMode = false;
+
+  function buildChordSong(song) {
+    var evs = [], snd = [], arp = [], b = 0;
+    for (var c = 0; c < song.cycles; c++) {
+      for (var i = 0; i < song.progression.length; i++) {
+        var name = song.progression[i];
+        evs.push({ start: b, dur: song.beatsPerChord, name: name, pos: i, cycle: c });
+        if (arpMode) {
+          // Four single plucks, one per beat: root → fifth → octave → fifth.
+          for (var k = 0; k < 4; k++) {
+            var pi = ARP_PATTERN[k];
+            var pl = CHORDS[name].pluck[pi];
+            arp.push({ start: b + k, dur: 1, name: name, pluckIdx: pi, noteName: pl.n, stringLabel: pl.sl, pos: i, cycle: c });
+            snd.push({ beat: b + k, kind: 'pluck', freq: pl.f, stringIdx: pl.s, vol: 0.95 });
+          }
+        } else {
+          snd.push({ beat: b, kind: 'strum', name: name, vol: 1.0, up: false });
+          snd.push({ beat: b + song.beatsPerChord / 2, kind: 'strum', name: name, vol: 0.4, up: true });
+        }
+        b += song.beatsPerChord;
+      }
+    }
+    snd.sort(function (a, b2) { return a.beat - b2.beat; });
+    return { events: evs, sounds: snd, arp: arp, end: b + 2 };
+  }
+
+  function buildMelodySong(song) {
+    var evs = [], passLen = 0;
+    song.pass.forEach(function (n) { passLen += n[1]; });
+    for (var p = 0; p < song.passes; p++) {
+      var b = p * (passLen + song.rest);
+      song.pass.forEach(function (n) {
+        if (n[0] !== null) evs.push({ start: b, dur: n[1], note: GNOTES[n[0]] });
+        b += n[1];
+      });
+    }
+    evs.sort(function (a, b2) { return a.start - b2.start; });
+    return { events: evs, sounds: [], arp: [], end: song.passes * passLen + (song.passes - 1) * song.rest + 2 };
+  }
+
+  // ---------- State ----------
+  var BEAT_SECONDS = 1.0;
+  var LEAD_BEATS = 10;
+  var START_BEAT = -4;
+  var currentBeat = START_BEAT;
+  var playing = false;
+  var nextChordIdx = 0;
+  var nextSoundIdx = 0;
+  var activePos = -1;
+  var speed = 1.0;
+  var lastTs = null;
+  var lastCount = null;
+  var noteFlashes = {}; // 'string:fret' -> { beat, dur, note }
+
+  // ---------- DOM ----------
+  var canvas = document.getElementById('stage');
+  var ctx = canvas.getContext('2d');
+  var playBtn = document.getElementById('playbtn');
+  var restartBtn = document.getElementById('restartbtn');
+  var modeBtn = document.getElementById('modebtn');
+  var nextBtn = document.getElementById('nextbtn');
+  var songTitleEl = document.getElementById('songtitle');
+  var songNoteEl = document.getElementById('songnote');
+  var speedInput = document.getElementById('speed');
+  var speedVal = document.getElementById('speedval');
+  var chordNameEl = document.getElementById('chordname');
+  var chordStatusEl = document.getElementById('chordstatus');
+  var valueNameEl = document.getElementById('valuename');
+  var diagramEl = document.getElementById('diagram');
+  var staffEl = document.getElementById('staff');
+  var loopStripEl = document.getElementById('loopstrip');
+  var noteGroup = document.getElementById('notegroup');
+  var noteHead = document.getElementById('notehead');
+  var noteStem = document.getElementById('notestem');
+  var flatMark = document.getElementById('flatmark');
+  var restMark = document.getElementById('restmark');
+  var dotMark = document.getElementById('dotmark');
+
+  function isMelody() { return SONGS[songIdx].kind === 'melody'; }
+  function firstLabel() {
+    var song = SONGS[songIdx];
+    if (song.kind === 'chords') return song.progression[0];
+    for (var i = 0; i < song.pass.length; i++) {
+      if (song.pass[i][0] !== null) {
+        var n = GNOTES[song.pass[i][0]];
+        return n.flat ? 'B\u266D' : n.label;
+      }
+    }
+    return '';
+  }
+
+  // ---------- Chord diagram ----------
+  // Six horizontal string lines, e on top, E at the bottom; frets 1-7 across.
+  // Fretted dots and open circles carry id="sdot<i>" so arpeggio mode can flash them.
+  function drawDiagram(name) {
+    var chord = CHORDS[name];
+    var topY = 26, stepY = 20, nutX = 32, rightX = 210;
+    var stepX = (rightX - nutX) / 7;
+    var s = '';
+    // fret wires and numbers
+    for (var f = 0; f <= 7; f++) {
+      var x = nutX + f * stepX;
+      s += '<line x1="' + x + '" y1="' + topY + '" x2="' + x + '" y2="' + (topY + 5 * stepY) +
+           '" stroke="' + (f === 0 ? '#f3e9d2' : '#6b6350') + '" stroke-width="' + (f === 0 ? 4 : 1.4) + '"/>';
+      if (f < 7) {
+        s += '<text x="' + (x + stepX / 2) + '" y="148" font-size="11" fill="#cbbf9f" text-anchor="middle" font-family="Georgia, serif">' + (f + 1) + '</text>';
+      }
+    }
+    // strings, labels, marks, dots
+    for (var i = 0; i < 6; i++) {
+      var y = topY + i * stepY;
+      s += '<line x1="' + nutX + '" y1="' + y + '" x2="' + rightX + '" y2="' + y + '" stroke="#8f8570" stroke-width="' + (1.2 + i * 0.35) + '"/>';
+      s += '<text x="10" y="' + (y + 5) + '" font-size="13" fill="#f3e9d2" text-anchor="middle" font-family="Georgia, serif">' + STRING_LABELS[i] + '</text>';
+      var fret = chord.frets[i];
+      if (fret === 'x') {
+        s += '<text x="23" y="' + (y + 5) + '" font-size="14" fill="#e08a8a" text-anchor="middle" font-family="Georgia, serif">&#215;</text>';
+      } else if (fret === 0) {
+        s += '<circle id="sdot' + i + '" cx="23" cy="' + y + '" r="4.6" fill="none" stroke="#f3e9d2" stroke-width="1.6"/>';
+      } else {
+        s += '<circle id="sdot' + i + '" cx="' + (nutX + (fret - 0.5) * stepX) + '" cy="' + y + '" r="7.5" fill="' + chord.color + '"/>';
+      }
+    }
+    diagramEl.innerHTML = s;
+  }
+
+  // Flash the diagram dot for the string being plucked (arpeggio mode).
+  var flashTimers = {};
+  function flashString(idx) {
+    var el = document.getElementById('sdot' + idx);
+    if (!el) return;
+    if (!el.getAttribute('data-orig-fill')) {
+      el.setAttribute('data-orig-fill', el.getAttribute('fill') || 'none');
+      el.setAttribute('data-orig-r', el.getAttribute('r'));
+    }
+    el.setAttribute('fill', '#ffffff');
+    el.setAttribute('r', '10.5');
+    if (flashTimers[idx]) clearTimeout(flashTimers[idx]);
+    flashTimers[idx] = setTimeout(function () {
+      if (el.isConnected) {
+        el.setAttribute('fill', el.getAttribute('data-orig-fill'));
+        el.setAttribute('r', el.getAttribute('data-orig-r'));
+      }
+    }, 420);
+  }
+
+  // ---------- Loop strip ----------
+  function buildStrip(song) {
+    loopStripEl.innerHTML = '';
+    if (song.kind !== 'chords') return;
+    song.progression.forEach(function (name, i) {
+      var chip = document.createElement('div');
+      chip.className = 'chip';
+      chip.id = 'chip' + i;
+      chip.textContent = name;
+      loopStripEl.appendChild(chip);
+    });
+  }
+  function lightStrip(pos) {
+    var song = SONGS[songIdx];
+    if (song.kind !== 'chords') return;
+    song.progression.forEach(function (name, i) {
+      var chip = document.getElementById('chip' + i);
+      if (!chip) return;
+      if (i === pos) {
+        chip.style.background = CHORDS[name].color;
+        chip.style.color = '#20180c';
+        chip.style.borderColor = CHORDS[name].color;
+        chip.style.fontWeight = 'bold';
+      } else {
+        chip.style.background = '#1c1c1c';
+        chip.style.color = '#cbbf9f';
+        chip.style.borderColor = '#555';
+        chip.style.fontWeight = 'normal';
+      }
+    });
+  }
+
+  // ---------- Panel: chords ----------
+  function showChord(ev) {
+    chordNameEl.textContent = ev.name;
+    drawDiagram(ev.name);
+    chordStatusEl.textContent = 'Chord ' + (ev.pos + 1) + ' of ' + SONGS[songIdx].progression.length +
+      ' in the loop \u00B7 round ' + (ev.cycle + 1) + ' of ' + SONGS[songIdx].cycles +
+      (arpMode ? ' \u00B7 arpeggio' : '');
+    valueNameEl.textContent = '';
+    lightStrip(ev.pos);
+  }
+
+  // ---------- Panel: melody (staff, as on the kalimba page) ----------
+  // Bottom line (E4) at y=88, line spacing 11, so one diatonic step = 5.5.
+  function staffY(step) { return 88 - step * 5.5; }
+  function showNote(note, dur) {
+    var y = staffY(note.step);
+    restMark.style.display = 'none';
+    noteGroup.style.display = '';
+    noteHead.setAttribute('cy', y);
+    noteHead.setAttribute('transform', 'rotate(-18 128 ' + y + ')');
+    noteStem.setAttribute('y1', y);
+    noteStem.setAttribute('y2', y - 36);
+    var hollow = dur >= 2;
+    noteHead.setAttribute('fill', hollow ? '#1a1a1a' : '#ffe9b0');
+    noteHead.setAttribute('stroke', hollow ? '#ffe9b0' : 'none');
+    noteHead.setAttribute('stroke-width', '2');
+    noteStem.style.display = dur >= 4 ? 'none' : '';
+    if (dur === 3) {
+      var dotY = (note.step % 2 === 0) ? y - 5.5 : y;
+      dotMark.setAttribute('cy', dotY);
+      dotMark.style.display = '';
+    } else {
+      dotMark.style.display = 'none';
+    }
+    valueNameEl.textContent = dur >= 4 ? 'Whole note' : (dur === 3 ? 'Dotted half note' : (dur === 2 ? 'Half note' : 'Quarter note'));
+    if (note.flat) {
+      flatMark.style.display = '';
+      flatMark.setAttribute('y', y + 8);
+    } else {
+      flatMark.style.display = 'none';
+    }
+    chordNameEl.innerHTML = note.flat ? 'B&#9837;' : note.label;
+    chordStatusEl.textContent = note.stringName + (note.fret === 0 ? ' \u00B7 open string' : ' \u00B7 fret ' + note.fret);
+  }
+  function showMelodyReady() {
+    noteGroup.style.display = 'none';
+    restMark.style.display = '';
+    chordNameEl.innerHTML = '&mdash;';
+    chordStatusEl.textContent = 'Ready \u2014 first note: ' + firstLabel();
+    valueNameEl.textContent = '';
+  }
+
+  function showReady() {
+    if (isMelody()) { showMelodyReady(); return; }
+    var song = SONGS[songIdx];
+    chordNameEl.innerHTML = '&mdash;';
+    drawDiagram(song.progression[0]);
+    chordStatusEl.textContent = 'Ready \u2014 first chord: ' + song.progression[0] + (arpMode ? ' \u00B7 arpeggio' : '');
+    valueNameEl.textContent = '';
+    lightStrip(-1);
+  }
+
+  // ---------- Audio ----------
+  var audioCtx = null, master = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      master = audioCtx.createGain();
+      master.gain.value = 0.5;
+      master.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function pluckString(freq, t, vol) {
+    var osc = audioCtx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    var flt = audioCtx.createBiquadFilter();
+    flt.type = 'lowpass';
+    flt.frequency.value = 2400;
+    flt.Q.value = 0.4;
+    var g = audioCtx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.5 * vol, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.7);
+    osc.connect(flt); flt.connect(g); g.connect(master);
+    osc.start(t); osc.stop(t + 1.8);
+  }
+  function strum(name, vol, up) {
+    if (!audioCtx) return;
+    var t0 = audioCtx.currentTime;
+    var notes = CHORDS[name].notes.slice();
+    if (up) notes.reverse(); // an up-flick meets the high strings first
+    notes.forEach(function (freq, i) {
+      pluckString(freq, t0 + i * 0.035, vol);
+    });
+  }
+
+  // ---------- Canvas ----------
+  var W = 0, H = 0;
+  function resize() {
+    var dpr = window.devicePixelRatio || 1;
+    var r = canvas.getBoundingClientRect();
+    W = r.width; H = r.height;
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+
+  function roundBar(x, topY, w, bottomY, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, topY);
+    ctx.lineTo(x + w - r, topY);
+    ctx.quadraticCurveTo(x + w, topY, x + w, topY + r);
+    ctx.lineTo(x + w, bottomY - r);
+    ctx.quadraticCurveTo(x + w, bottomY, x + w - r, bottomY);
+    ctx.lineTo(x + r, bottomY);
+    ctx.quadraticCurveTo(x, bottomY, x, bottomY - r);
+    ctx.lineTo(x, topY + r);
+    ctx.quadraticCurveTo(x, topY, x + r, topY);
+  }
+
+  function drawChords() {
+    var strikeY = H - 48;
+    var fallTop = 8;
+    var ppb = (strikeY - fallTop) / LEAD_BEATS;
+    var barW = Math.min(W * 0.82, 540);
+    var barX = (W - barW) / 2;
+
+    if (arpMode) {
+      // Arpeggio: four narrower note blocks per chord, stepped across by pitch.
+      ARP_EVENTS.forEach(function (ev) {
+        var untilStart = ev.start - currentBeat;
+        var untilEnd = (ev.start + ev.dur) - currentBeat;
+        if (untilEnd <= -1 || untilStart > LEAD_BEATS) return;
+        var bottomY = strikeY - untilStart * ppb;
+        var topY = bottomY - ev.dur * ppb;
+        var active = currentBeat >= ev.start && currentBeat < ev.start + ev.dur;
+        var chord = CHORDS[ev.name];
+        var bw = barW * 0.44;
+        var cx = W / 2 + (ev.pluckIdx - 1) * barW * 0.26;
+        var bx = cx - bw / 2;
+        ctx.save();
+        if (active) {
+          ctx.shadowColor = chord.color;
+          ctx.shadowBlur = 22;
+          ctx.globalAlpha = 1;
+        } else {
+          ctx.globalAlpha = 0.82;
+        }
+        ctx.fillStyle = chord.color;
+        roundBar(bx, topY, bw, bottomY, 8);
+        ctx.fill();
+        ctx.restore();
+        if (bottomY > 30 && topY < H - 10) {
+          var midY = (topY + bottomY) / 2;
+          ctx.fillStyle = '#20180c';
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 21px Georgia, serif';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(ev.noteName, cx, midY - 6);
+          ctx.font = '11px Georgia, serif';
+          ctx.fillText(ev.stringLabel, cx, midY + 12);
+          ctx.textBaseline = 'alphabetic';
+        }
+      });
+    } else {
+      // Falling chord blocks
+      EVENTS.forEach(function (ev) {
+        var untilStart = ev.start - currentBeat;
+        var untilEnd = (ev.start + ev.dur) - currentBeat;
+        if (untilEnd <= -1 || untilStart > LEAD_BEATS) return;
+        var bottomY = strikeY - untilStart * ppb;
+        var topY = bottomY - ev.dur * ppb;
+        var active = currentBeat >= ev.start && currentBeat < ev.start + ev.dur;
+        var chord = CHORDS[ev.name];
+        ctx.save();
+        if (active) {
+          ctx.shadowColor = chord.color;
+          ctx.shadowBlur = 22;
+          ctx.globalAlpha = 1;
+        } else {
+          ctx.globalAlpha = 0.82;
+        }
+        ctx.fillStyle = chord.color;
+        roundBar(barX, topY, barW, bottomY, 8);
+        ctx.fill();
+        ctx.restore();
+        // chord name on the block
+        var midY = (topY + bottomY) / 2;
+        if (bottomY > 26 && topY < H - 10) {
+          var ty = Math.max(26, Math.min(H - 14, midY));
+          ctx.fillStyle = '#20180c';
+          ctx.font = 'bold 30px Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(ev.name, W / 2, ty);
+          ctx.textBaseline = 'alphabetic';
+        }
+      });
+    }
+
+    // Strum line
+    ctx.strokeStyle = '#c9a44a';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(10, strikeY);
+    ctx.lineTo(W - 10, strikeY);
+    ctx.stroke();
+    ctx.fillStyle = '#8f8570';
+    ctx.font = '11px Georgia, serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(arpMode ? 'PLUCK LINE' : 'STRUM LINE', W - 14, strikeY + 18);
+    ctx.textAlign = 'left';
+  }
+
+  // Fretboard geometry for the melody songs: frets 0–10, tab order (high-e on top).
+  function boardGeom() {
+    var top = H - 122;
+    var gap = 15;
+    var nutX = 58, openX = 38, rightX = W - 12;
+    return {
+      top: top, gap: gap, nutX: nutX, openX: openX, rightX: rightX,
+      fretW: (rightX - nutX) / 10,
+      stringY: function (s) { return top + s * gap; },
+      fretX: function (f) { return f === 0 ? openX : nutX + (f - 0.5) * ((rightX - nutX) / 10); }
+    };
+  }
+
+  function drawMelody() {
+    var g = boardGeom();
+    var fallTop = 6;
+    var ppb = (g.top - fallTop) / LEAD_BEATS;
+    var bottomStringY = g.stringY(5);
+
+    // Fret wires and inlay dots
+    for (var f = 0; f <= 10; f++) {
+      var wx = g.nutX + f * g.fretW;
+      ctx.strokeStyle = f === 0 ? '#f3e9d2' : '#6b6350';
+      ctx.lineWidth = f === 0 ? 3.5 : 1.3;
+      ctx.beginPath();
+      ctx.moveTo(wx, g.stringY(0));
+      ctx.lineTo(wx, bottomStringY);
+      ctx.stroke();
+    }
+    [3, 5, 7, 9].forEach(function (f) {
+      ctx.beginPath();
+      ctx.arc(g.fretX(f), (g.stringY(0) + bottomStringY) / 2, 4, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(243,233,210,0.28)';
+      ctx.fill();
+    });
+    // Strings and their labels
+    for (var i = 0; i < 6; i++) {
+      var y = g.stringY(i);
+      ctx.strokeStyle = '#8f8570';
+      ctx.lineWidth = 1.2 + (5 - i) * 0.3;
+      ctx.beginPath();
+      ctx.moveTo(28, y);
+      ctx.lineTo(g.rightX, y);
+      ctx.stroke();
+      ctx.fillStyle = '#f3e9d2';
+      ctx.font = '13px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(STRING_LABELS[i], 15, y + 0.5);
+      ctx.textBaseline = 'alphabetic';
+    }
+    // Fret numbers
+    ctx.fillStyle = '#cbbf9f';
+    ctx.font = '11px Georgia, serif';
+    ctx.textAlign = 'center';
+    for (var fn = 1; fn <= 10; fn++) {
+      ctx.fillText(String(fn), g.fretX(fn), bottomStringY + 20);
+    }
+    ctx.fillText('open', g.openX, bottomStringY + 20);
+
+    // Falling note bars — each lands on its note's string, at its fret.
+    EVENTS.forEach(function (ev) {
+      var untilStart = ev.start - currentBeat;
+      var untilEnd = (ev.start + ev.dur) - currentBeat;
+      if (untilEnd <= 0 || untilStart > LEAD_BEATS) return;
+      var sy = g.stringY(ev.note.string);
+      var bottomY = sy - untilStart * ppb;
+      var topY = bottomY - ev.dur * ppb;
+      var bw = Math.min(g.fretW * 0.68, 30);
+      var bx = g.fretX(ev.note.fret) - bw / 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, W, sy);
+      ctx.clip();
+      ctx.fillStyle = ev.note.color;
+      ctx.globalAlpha = 0.88;
+      roundBar(bx, topY, bw, bottomY, Math.min(6, bw / 2));
+      ctx.fill();
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    });
+
+    // Lit dots: notes sounding now (full glow) plus a short afterglow.
+    function drawDot(note, cx, sy, glow, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      if (glow) { ctx.shadowColor = note.color; ctx.shadowBlur = 20; }
+      ctx.beginPath();
+      ctx.arc(cx, sy, 8, 0, Math.PI * 2);
+      ctx.fillStyle = note.color;
+      ctx.fill();
+      ctx.restore();
+      if (note.fret === 0) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(cx, sy, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#141414';
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    var activeKeys = {};
+    EVENTS.forEach(function (ev) {
+      if (currentBeat >= ev.start && currentBeat < ev.start + ev.dur) {
+        var key = ev.note.string + ':' + ev.note.fret;
+        activeKeys[key] = true;
+        var cx = g.fretX(ev.note.fret), sy = g.stringY(ev.note.string);
+        // flash the string itself
+        ctx.save();
+        ctx.strokeStyle = ev.note.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(28, sy);
+        ctx.lineTo(g.rightX, sy);
+        ctx.stroke();
+        ctx.restore();
+        drawDot(ev.note, cx, sy, true, 1);
+        // label: note name and fret
+        ctx.fillStyle = ev.note.color;
+        ctx.font = 'bold 13px Georgia, serif';
+        ctx.textAlign = 'center';
+        var lx = Math.max(44, Math.min(W - 44, cx));
+        var ltext = (ev.note.flat ? 'B\u266D' : ev.note.label) + (ev.note.fret === 0 ? ' \u00B7 open' : ' \u00B7 fret ' + ev.note.fret);
+        ctx.fillText(ltext, lx, sy - 16);
+      }
+    });
+    for (var key2 in noteFlashes) {
+      if (activeKeys[key2]) continue;
+      var fl = noteFlashes[key2];
+      var age = currentBeat - (fl.beat + fl.dur);
+      if (age < 0 || age > 0.6) continue;
+      var a = 0.65 * (1 - age / 0.6);
+      drawDot(fl.note, g.fretX(fl.note.fret), g.stringY(fl.note.string), false, a);
+    }
+    ctx.textAlign = 'left';
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    if (isMelody()) drawMelody(); else drawChords();
+  }
+
+  // ---------- Transport ----------
+  function triggerNote(ev) {
+    if (audioCtx) pluckString(ev.note.freq, audioCtx.currentTime, 0.95);
+    noteFlashes[ev.note.string + ':' + ev.note.fret] = { beat: currentBeat, dur: ev.dur, note: ev.note };
+    showNote(ev.note, ev.dur);
+  }
+
+  function frame(ts) {
+    if (lastTs === null) lastTs = ts;
+    var dt = (ts - lastTs) / 1000;
+    lastTs = ts;
+    if (playing) {
+      currentBeat += (dt / BEAT_SECONDS) * speed;
+      while (nextChordIdx < EVENTS.length && EVENTS[nextChordIdx].start <= currentBeat) {
+        var ev = EVENTS[nextChordIdx];
+        if (isMelody()) { triggerNote(ev); } else { showChord(ev); activePos = ev.pos; }
+        nextChordIdx++;
+      }
+      while (nextSoundIdx < SOUND_EVENTS.length && SOUND_EVENTS[nextSoundIdx].beat <= currentBeat) {
+        var sev = SOUND_EVENTS[nextSoundIdx];
+        if (sev.kind === 'pluck') {
+          if (audioCtx) pluckString(sev.freq, audioCtx.currentTime, sev.vol);
+          flashString(sev.stringIdx);
+        } else {
+          strum(sev.name, sev.vol, sev.up);
+        }
+        nextSoundIdx++;
+      }
+      if (currentBeat < 0) {
+        var n = Math.ceil(-currentBeat);
+        if (n !== lastCount) {
+          lastCount = n;
+          chordNameEl.textContent = String(n);
+          if (isMelody()) {
+            chordStatusEl.textContent = 'Count-in \u2014 first note: ' + firstLabel();
+          } else {
+            chordStatusEl.textContent = 'Count-in \u2014 first chord: ' + SONGS[songIdx].progression[0];
+          }
+          valueNameEl.textContent = '';
+        }
+      } else {
+        lastCount = null;
+      }
+      if (currentBeat >= END_BEAT + 0.5) {
+        playing = false;
+        playBtn.innerHTML = '&#9654; Play';
+        chordStatusEl.textContent = 'Finished \u2014 press Play to go again';
+      }
+    }
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  playBtn.addEventListener('click', function () {
+    ensureAudio();
+    if (playing) {
+      playing = false;
+      playBtn.innerHTML = '&#9654; Play';
+    } else {
+      if (currentBeat >= END_BEAT + 0.5) { reset(); }
+      playing = true;
+      playBtn.innerHTML = '&#10073;&#10073; Pause';
+    }
+  });
+  function reset() {
+    currentBeat = START_BEAT;
+    nextChordIdx = 0;
+    nextSoundIdx = 0;
+    activePos = -1;
+    lastCount = null;
+    noteFlashes = {};
+    showReady();
+  }
+  function refreshNote() {
+    var song = SONGS[songIdx];
+    songNoteEl.textContent = song.note + (arpMode && song.kind === 'chords'
+      ? ' Arpeggio mode is on: each chord breaks into root \u2013 fifth \u2013 octave \u2013 fifth, one pluck per beat, and the plucked string lights up in the box.'
+      : '');
+  }
+  function loadSong(i) {
+    songIdx = ((i % SONGS.length) + SONGS.length) % SONGS.length;
+    var song = SONGS[songIdx];
+    var built = song.kind === 'melody' ? buildMelodySong(song) : buildChordSong(song);
+    EVENTS = built.events;
+    SOUND_EVENTS = built.sounds;
+    ARP_EVENTS = built.arp;
+    END_BEAT = built.end;
+    BEAT_SECONDS = song.beatSeconds;
+    START_BEAT = song.startBeat;
+    LEAD_BEATS = song.leadBeats;
+    songTitleEl.textContent = song.title;
+    refreshNote();
+    // Panel + strip + mode button follow the song kind.
+    diagramEl.style.display = song.kind === 'melody' ? 'none' : '';
+    staffEl.style.display = song.kind === 'melody' ? '' : 'none';
+    loopStripEl.style.display = song.kind === 'melody' ? 'none' : '';
+    modeBtn.style.display = song.kind === 'melody' ? 'none' : '';
+    buildStrip(song);
+    playing = false;
+    playBtn.innerHTML = '&#9654; Play';
+    reset();
+  }
+  nextBtn.addEventListener('click', function () {
+    ensureAudio();
+    loadSong(songIdx + 1);
+    playing = true;
+    playBtn.innerHTML = '&#10073;&#10073; Pause';
+  });
+  restartBtn.addEventListener('click', function () {
+    ensureAudio();
+    reset();
+    playing = true;
+    playBtn.innerHTML = '&#10073;&#10073; Pause';
+  });
+  modeBtn.addEventListener('click', function () {
+    ensureAudio();
+    arpMode = !arpMode;
+    modeBtn.textContent = arpMode ? 'Mode: Arpeggio' : 'Mode: Strum';
+    loadSong(songIdx);
+    playing = true;
+    playBtn.innerHTML = '&#10073;&#10073; Pause';
+  });
+  speedInput.addEventListener('input', function () {
+    speed = parseInt(speedInput.value, 10) / 100;
+    speedVal.textContent = speedInput.value + '%';
+  });
+
+  resize();
+  loadSong(0);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
