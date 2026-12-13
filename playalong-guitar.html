@@ -67,7 +67,7 @@
 <body>
 
 <h1>Guitar Play-Along</h1>
-<p>Press play. On the chord songs, blocks fall toward the strum line &mdash; one solid block for every strum that actually hits the strings, each lettered <strong>D</strong> for a down strum or <strong>U</strong> for an up strum, the first landing exactly when the chord changes. But your strumming hand never stops: it keeps swinging down and up on every half-beat, like a pendulum, whether it touches the strings or not. So the faint outline letters falling between the blocks are those silent swings &mdash; the hand still moving through a <strong>D</strong> or a <strong>U</strong> and hitting nothing. The chart shows the whole motion, not just the hits: solid bars sound, ghost letters pass through, and the spacing between them all is the rhythm &mdash; and the box on the right shows the shape to hold. Flip <strong>Mode</strong> to Arpeggio and each chord breaks into single plucks, root &ndash; fifth &ndash; octave &ndash; fifth, the string lighting up in the box as it sounds. The two melody songs drop note bars onto a fretboard instead: the bar lands on the very string and fret to play, and the staff keeps the note&rsquo;s name and value beside it. Slow any of it down with the speed slider &mdash; it works mid-song. <strong>Next song</strong> cycles through every tune.</p>
+<p>Press play. On the chord songs, blocks fall toward the strum line &mdash; one solid block for every strum that actually hits the strings, each lettered <strong>D</strong> for a down strum or <strong>U</strong> for an up strum, the first landing exactly when the chord changes. But your strumming hand never stops: it keeps swinging down and up on every half-beat, like a pendulum, whether it touches the strings or not. So the faint outline letters falling between the blocks are those silent swings &mdash; the hand still moving through a <strong>D</strong> or a <strong>U</strong> and hitting nothing. The chart shows the whole motion, not just the hits: each solid bar is the moment of a strum, ghost letters pass through, and the empty lane between the bars is the rest &mdash; the spacing is the rhythm &mdash; and the box on the right shows the shape to hold. Flip <strong>Mode</strong> to Arpeggio and each chord breaks into single plucks, root &ndash; fifth &ndash; octave &ndash; fifth, the string lighting up in the box as it sounds. The two melody songs drop note bars onto a fretboard instead: the bar lands on the very string and fret to play, and the staff keeps the note&rsquo;s name and value beside it. Slow any of it down with the speed slider &mdash; it works mid-song. <strong>Next song</strong> cycles through every tune.</p>
 
 <div class="mainrow">
   <div class="stagewrap">
@@ -172,7 +172,13 @@
     { offset: 3,   dir: 'D', hit: false },
     { offset: 3.5, dir: 'U', hit: false }
   ];
-  var STRUM_GAP = 0.12; // fraction of each hit's slot left empty between bars
+  // Hit bars are moment markers, not rings: every hit gets the same
+  // short bar (0.4 beats; the light heartbeat hits a touch shorter,
+  // 0.35), however far away the next hit falls. Between hit bars the
+  // lane is empty except for the ghost letters — that emptiness IS
+  // the rest, real visual silence, not a bar ringing through it.
+  var HIT_BAR_BEATS = 0.4;
+  var LIGHT_BAR_BEATS = 0.35;
 
   // ---------- Melody notes (songs 3–4) ----------
   // step = diatonic steps above E4, for staff placement (as on the kalimba page).
@@ -255,20 +261,17 @@
         } else {
           // The whole hand pattern, from HAND_PATTERN: hit slots get one
           // sound and one falling bar each; ghost slots get only a faint
-          // marker — the hand moves, the strings stay silent. A hit bar's
-          // length runs to the next HIT (or the chord's end), shortened by
-          // STRUM_GAP so the spacing reads as rhythm.
-          var hits = [];
-          for (var h = 0; h < HAND_PATTERN.length; h++) {
-            if (HAND_PATTERN[h].hit) hits.push(HAND_PATTERN[h]);
-          }
+          // marker — the hand moves, the strings stay silent. Every hit
+          // bar is the same short event bar (HIT_BAR_BEATS on the chord
+          // change, LIGHT_BAR_BEATS for the light heartbeat hits): it
+          // marks the moment of the strum, never its ring, so the lane
+          // between bars stays empty and the pauses read as rests.
           for (var j = 0; j < HAND_PATTERN.length; j++) {
             var slot = HAND_PATTERN[j];
             if (slot.hit) {
-              var hi = hits.indexOf(slot);
-              var slotEnd = (hi + 1 < hits.length) ? hits[hi + 1].offset : song.beatsPerChord;
-              snd.push({ beat: b + slot.offset, kind: 'strum', name: name, vol: slot.gain, up: slot.dir === 'U' });
-              strums.push({ start: b + slot.offset, dur: (slotEnd - slot.offset) * (1 - STRUM_GAP),
+              snd.push({ beat: b + slot.offset, kind: 'strum', name: name, vol: slot.gain, up: slot.dir === 'U',
+                         shortRing: slot.dir === 'D' && slot.gain < 1 });
+              strums.push({ start: b + slot.offset, dur: slot.offset === 0 ? HIT_BAR_BEATS : LIGHT_BAR_BEATS,
                             name: name, pos: i, cycle: c, main: slot.offset === 0, label: slot.dir });
             } else {
               ghosts.push({ start: b + slot.offset, name: name, pos: i, cycle: c, label: slot.dir });
@@ -524,7 +527,7 @@
     osc.connect(flt); flt.connect(g); g.connect(master);
     osc.start(t); osc.stop(t + ring + 0.1);
   }
-  function strum(name, vol, up) {
+  function strum(name, vol, up, shortRing) {
     if (!audioCtx) return;
     var t0 = audioCtx.currentTime;
     var notes = CHORDS[name].notes.slice();
@@ -535,6 +538,13 @@
       notes.reverse();
       notes.forEach(function (freq, i) {
         pluckString(freq, t0 + i * 0.022, vol, 3600, 1.1);
+      });
+    } else if (shortRing) {
+      // The light heartbeat down strum: same voicing as the full strum,
+      // but a shorter ring (0.9 s instead of the 1.7 s default) so it
+      // dies away inside the pause after it instead of blurring across.
+      notes.forEach(function (freq, i) {
+        pluckString(freq, t0 + i * 0.035, vol, 2400, 0.9);
       });
     } else {
       notes.forEach(function (freq, i) {
@@ -616,10 +626,11 @@
       // Falling strum blocks — one per HIT in HAND_PATTERN, built from
       // the same data as the audio. The chord-change strum is full width
       // and carries the chord name plus its letter; each later hit is
-      // narrower and dimmer and carries just its letter, D or U. A bar's
-      // length runs to the next hit, so the empty gaps between bars are
-      // the rests — the spacing IS the rhythm. (The ghost letters for
-      // the hand's silent swings are drawn right after these bars.)
+      // narrower and dimmer and carries just its letter, D or U. Every
+      // bar is a short event bar — it marks the moment of the strum,
+      // not its ring — so between bars the lane is genuinely empty and
+      // the rests read as silence. (The ghost letters for the hand's
+      // silent swings are drawn right after these bars.)
       STRUM_EVENTS.forEach(function (ev) {
         var untilStart = ev.start - currentBeat;
         var untilEnd = (ev.start + ev.dur) - currentBeat;
@@ -643,20 +654,17 @@
         ctx.fill();
         ctx.restore();
         // label on the block: chord name + letter on the change strum
-        // ("D5 · D"); just the letter, bold and plain, on each later strum
+        // ("D5 · D"); just the letter on each later strum. The bars are
+        // short moment-markers now, so the lettering is sized to the
+        // bar's own height and stays inside it.
         var midY = (topY + bottomY) / 2;
-        if (bottomY > 26 && topY < H - 10) {
-          var ty = Math.max(26, Math.min(H - 14, midY));
+        if (bottomY > 20 && topY < H - 6) {
+          var fs = Math.max(11, Math.round((bottomY - topY) / 0.72));
           ctx.fillStyle = '#20180c';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          if (ev.main) {
-            ctx.font = 'bold 30px Georgia, serif';
-            ctx.fillText(ev.name + ' \u00B7 ' + ev.label, W / 2, ty);
-          } else {
-            ctx.font = 'bold 20px Georgia, serif';
-            ctx.fillText(ev.label, W / 2, ty);
-          }
+          ctx.font = 'bold ' + fs + 'px Georgia, serif';
+          ctx.fillText(ev.main ? ev.name + ' \u00B7 ' + ev.label : ev.label, W / 2, midY);
           ctx.textBaseline = 'alphabetic';
         }
       });
@@ -867,7 +875,7 @@
           if (audioCtx) pluckString(sev.freq, audioCtx.currentTime, sev.vol);
           flashString(sev.stringIdx);
         } else {
-          strum(sev.name, sev.vol, sev.up);
+          strum(sev.name, sev.vol, sev.up, sev.shortRing);
         }
         nextSoundIdx++;
       }
