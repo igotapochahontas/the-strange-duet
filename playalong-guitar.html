@@ -67,7 +67,7 @@
 <body>
 
 <h1>Guitar Play-Along</h1>
-<p>Press play. On the chord songs, blocks fall toward the strum line &mdash; the block lands exactly when the chord changes &mdash; and the box on the right shows the shape to hold. Flip <strong>Mode</strong> to Arpeggio and each chord breaks into single plucks, root &ndash; fifth &ndash; octave &ndash; fifth, the string lighting up in the box as it sounds. The two melody songs drop note bars onto a fretboard instead: the bar lands on the very string and fret to play, and the staff keeps the note&rsquo;s name and value beside it. Slow any of it down with the speed slider &mdash; it works mid-song. <strong>Next song</strong> cycles through every tune.</p>
+<p>Press play. On the chord songs, blocks fall toward the strum line &mdash; one block for every strum, the first landing exactly when the chord changes, so the gaps between blocks are the rhythm itself &mdash; and the box on the right shows the shape to hold. Flip <strong>Mode</strong> to Arpeggio and each chord breaks into single plucks, root &ndash; fifth &ndash; octave &ndash; fifth, the string lighting up in the box as it sounds. The two melody songs drop note bars onto a fretboard instead: the bar lands on the very string and fret to play, and the staff keeps the note&rsquo;s name and value beside it. Slow any of it down with the speed slider &mdash; it works mid-song. <strong>Next song</strong> cycles through every tune.</p>
 
 <div class="mainrow">
   <div class="stagewrap">
@@ -110,7 +110,7 @@
   <button id="nextbtn" type="button">Next song &#8594;</button>
   <div class="speedbox">
     <label for="speed">Speed: <span id="speedval">100%</span></label>
-    <input type="range" id="speed" min="25" max="100" step="1" value="100">
+    <input type="range" id="speed" min="0" max="200" step="1" value="100">
   </div>
 </div>
 
@@ -147,6 +147,17 @@
   };
   var STRING_LABELS = ['e', 'B', 'G', 'D', 'A', 'E'];
   var ARP_PATTERN = [0, 1, 2, 1]; // root → fifth → octave → fifth
+
+  // Strum mode: the strums inside one chord, as data. The audio events AND
+  // the falling bars are both built from this one list, so what Chris hears
+  // and what he sees can never disagree. offset = beats after the chord
+  // starts; kind 'down' is the full strum (full-width bar, chord name on
+  // it), 'down-up' is the quieter heartbeat flick (narrower, dimmer bar).
+  var STRUM_PATTERN = [
+    { offset: 0, gain: 1.0, kind: 'down' },
+    { offset: 2, gain: 0.4, kind: 'down-up' }
+  ];
+  var STRUM_GAP = 0.12; // fraction of each strum's slot left empty between bars
 
   // ---------- Melody notes (songs 3–4) ----------
   // step = diatonic steps above E4, for staff placement (as on the kalimba page).
@@ -209,11 +220,11 @@
       beatSeconds: 0.48, startBeat: -5, leadBeats: 5
     }
   ];
-  var EVENTS = [], SOUND_EVENTS = [], ARP_EVENTS = [], END_BEAT = 0, songIdx = 0;
+  var EVENTS = [], SOUND_EVENTS = [], ARP_EVENTS = [], STRUM_EVENTS = [], END_BEAT = 0, songIdx = 0;
   var arpMode = false;
 
   function buildChordSong(song) {
-    var evs = [], snd = [], arp = [], b = 0;
+    var evs = [], snd = [], arp = [], strums = [], b = 0;
     for (var c = 0; c < song.cycles; c++) {
       for (var i = 0; i < song.progression.length; i++) {
         var name = song.progression[i];
@@ -227,14 +238,22 @@
             snd.push({ beat: b + k, kind: 'pluck', freq: pl.f, stringIdx: pl.s, vol: 0.95 });
           }
         } else {
-          snd.push({ beat: b, kind: 'strum', name: name, vol: 1.0, up: false });
-          snd.push({ beat: b + song.beatsPerChord / 2, kind: 'strum', name: name, vol: 0.4, up: true });
+          // One sound and one falling bar per strum in STRUM_PATTERN.
+          // A bar's length runs to the next strum (or the chord's end),
+          // shortened by STRUM_GAP so the spacing reads as rhythm.
+          for (var j = 0; j < STRUM_PATTERN.length; j++) {
+            var pe = STRUM_PATTERN[j];
+            var slotEnd = (j + 1 < STRUM_PATTERN.length) ? STRUM_PATTERN[j + 1].offset : song.beatsPerChord;
+            snd.push({ beat: b + pe.offset, kind: 'strum', name: name, vol: pe.gain, up: pe.kind === 'down-up' });
+            strums.push({ start: b + pe.offset, dur: (slotEnd - pe.offset) * (1 - STRUM_GAP),
+                          name: name, pos: i, cycle: c, main: pe.kind === 'down', label: pe.kind });
+          }
         }
         b += song.beatsPerChord;
       }
     }
     snd.sort(function (a, b2) { return a.beat - b2.beat; });
-    return { events: evs, sounds: snd, arp: arp, end: b + 2 };
+    return { events: evs, sounds: snd, arp: arp, strums: strums, end: b + 2 };
   }
 
   function buildMelodySong(song) {
@@ -248,7 +267,7 @@
       });
     }
     evs.sort(function (a, b2) { return a.start - b2.start; });
-    return { events: evs, sounds: [], arp: [], end: song.passes * passLen + (song.passes - 1) * song.rest + 2 };
+    return { events: evs, sounds: [], arp: [], strums: [], end: song.passes * passLen + (song.passes - 1) * song.rest + 2 };
   }
 
   // ---------- State ----------
@@ -558,8 +577,11 @@
         }
       });
     } else {
-      // Falling chord blocks
-      EVENTS.forEach(function (ev) {
+      // Falling strum blocks — one per strum in STRUM_PATTERN, built from
+      // the same data as the audio. The full down-strum is full width and
+      // carries the chord name; the down-up flick is narrower and dimmer,
+      // and the empty gap between bars is the rhythm's spacing.
+      STRUM_EVENTS.forEach(function (ev) {
         var untilStart = ev.start - currentBeat;
         var untilEnd = (ev.start + ev.dur) - currentBeat;
         if (untilEnd <= -1 || untilStart > LEAD_BEATS) return;
@@ -567,27 +589,34 @@
         var topY = bottomY - ev.dur * ppb;
         var active = currentBeat >= ev.start && currentBeat < ev.start + ev.dur;
         var chord = CHORDS[ev.name];
+        var bw = ev.main ? barW : barW * 0.7;
+        var bx = (W - bw) / 2;
         ctx.save();
         if (active) {
           ctx.shadowColor = chord.color;
-          ctx.shadowBlur = 22;
-          ctx.globalAlpha = 1;
+          ctx.shadowBlur = ev.main ? 22 : 10;
+          ctx.globalAlpha = ev.main ? 1 : 0.85;
         } else {
-          ctx.globalAlpha = 0.82;
+          ctx.globalAlpha = ev.main ? 0.82 : 0.5;
         }
         ctx.fillStyle = chord.color;
-        roundBar(barX, topY, barW, bottomY, 8);
+        roundBar(bx, topY, bw, bottomY, 8);
         ctx.fill();
         ctx.restore();
-        // chord name on the block
+        // label on the block: chord name on the full strum, kind on the flick
         var midY = (topY + bottomY) / 2;
         if (bottomY > 26 && topY < H - 10) {
           var ty = Math.max(26, Math.min(H - 14, midY));
           ctx.fillStyle = '#20180c';
-          ctx.font = 'bold 30px Georgia, serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(ev.name, W / 2, ty);
+          if (ev.main) {
+            ctx.font = 'bold 30px Georgia, serif';
+            ctx.fillText(ev.name, W / 2, ty);
+          } else {
+            ctx.font = 'italic 15px Georgia, serif';
+            ctx.fillText(ev.label, W / 2, ty);
+          }
           ctx.textBaseline = 'alphabetic';
         }
       });
@@ -836,6 +865,7 @@
     EVENTS = built.events;
     SOUND_EVENTS = built.sounds;
     ARP_EVENTS = built.arp;
+    STRUM_EVENTS = built.strums;
     END_BEAT = built.end;
     BEAT_SECONDS = song.beatSeconds;
     START_BEAT = song.startBeat;
