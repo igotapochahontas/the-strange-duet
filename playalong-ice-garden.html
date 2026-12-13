@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Ice Garden — Play-Along</title>
+<title>Kalimba Play-Along</title>
 <style>
   html { background:#111; }
   body {
@@ -60,11 +60,12 @@
 </head>
 <body>
 
-<h1>The Ice Garden — Play-Along</h1>
-<p>Press play. Bars fall onto the tine to pluck, and the staff shows each note as it sounds. Tip: turn your phone sideways for the full layout. If the stage looks upside down against the kalimba in your hands, tap <strong>Flip view</strong> — the tines hang from the top, tips toward you, like the instrument itself.</p>
+<h1>Kalimba Play-Along</h1>
+<p>Press play. Bars fall onto the tine to pluck, and the staff shows each note as it sounds. Tip: turn your phone sideways for the full layout. If the stage looks upside down against the kalimba in your hands, tap <strong>Flip view</strong> — the tines hang from the top, tips toward you, like the instrument itself. <strong>Next song</strong> cycles through every tune.</p>
 
 <div class="mainrow">
   <div class="stagewrap">
+    <h2 id="songtitle">The Ice Garden — the music box tune</h2>
     <canvas id="stage"></canvas>
   </div>
   <div class="staffpanel">
@@ -98,13 +99,14 @@
   <button id="playbtn" type="button">&#9654; Play</button>
   <button id="restartbtn" type="button">&#8634; Restart</button>
   <button id="flipbtn" type="button">&#8645; Flip view</button>
+  <button id="nextbtn" type="button">Next song &#8594;</button>
   <div class="speedbox">
     <label for="speed">Speed: <span id="speedval">100%</span></label>
     <input type="range" id="speed" min="25" max="100" step="1" value="100">
   </div>
 </div>
 
-<p class="small">Phrase 2&rsquo;s B is your Bb (tine 7 as it stands) &mdash; the score writes B natural there; your shared tuning is kept on purpose.</p>
+<p class="small" id="songnote">Phrase 2&rsquo;s B is your Bb (tine 7 as it stands) &mdash; the score writes B natural there; your shared tuning is kept on purpose.</p>
 
 <nav>
   <a href="practice-kalimba.html">Kalimba practice</a>
@@ -134,29 +136,60 @@
     return -1;
   }
 
-  // ---------- The tune: one pass, 8 bars / 24 beats ----------
-  // [tine number label, beats]
-  var PASS = [
-    ['2', 1], ['4', 1], ['6', 1],   // Bar 1: D F A
-    ['5', 1], ['4', 1], ['3', 1],   // Bar 2: G F E
-    ['4', 1], ['6', 1], ['5', 1],   // Bar 3: F A G
-    ['3', 3],                        // Bar 4: E held
-    ['2', 1], ['4', 1], ['6', 1],   // Bar 5: D F A
-    ['1\u00B7', 1], ['7', 1], ['6', 1], // Bar 6: C high, Bb, A
-    ['5', 1], ['4', 1], ['3', 1],   // Bar 7: G F E
-    ['2', 3]                         // Bar 8: D held
+  // ---------- The songs ----------
+  // Each pass is a list of [tine number label, beats]; a null label is a rest.
+  var SONGS = [
+    {
+      title: 'The Ice Garden — the music box tune',
+      note: 'Phrase 2\u2019s B is your Bb (tine 7 as it stands) \u2014 the score writes B natural there; your shared tuning is kept on purpose.',
+      rest: 3, passes: 2,
+      pass: [
+        ['2', 1], ['4', 1], ['6', 1],   // Bar 1: D F A
+        ['5', 1], ['4', 1], ['3', 1],   // Bar 2: G F E
+        ['4', 1], ['6', 1], ['5', 1],   // Bar 3: F A G
+        ['3', 3],                        // Bar 4: E held
+        ['2', 1], ['4', 1], ['6', 1],   // Bar 5: D F A
+        ['1\u00B7', 1], ['7', 1], ['6', 1], // Bar 6: C high, Bb, A
+        ['5', 1], ['4', 1], ['3', 1],   // Bar 7: G F E
+        ['2', 3]                         // Bar 8: D held
+      ]
+    },
+    {
+      title: 'The Mending — the intro',
+      note: 'The chime rocks Bb\u2013C high \u2014 tine 7\u2019s signature note at work. The fall breathes: A, G, then a rest before the climb.',
+      rest: 3, passes: 2,
+      pass: [
+        ['6', 1], ['7', 1], ['1\u00B7', 1], ['7', 1], ['1\u00B7', 1], // Figure 1: the chime
+        ['7', 1], ['2\u00B7', 1], ['7', 1],                            // Figure 2: the peak
+        ['6', 1], ['5', 2], [null, 1],                                 // The fall, then a breath
+        ['3', 1], ['5', 1], ['3', 1], ['4', 1], ['3', 1], ['4', 1], ['5', 1], ['6', 3] // Figure 3: the climb
+      ]
+    },
+    {
+      title: 'The Velvet Door — the hook',
+      note: 'The song\u2019s fingerprint: D \u2013 F \u2013 A \u2013 D \u2013 C \u2013 A \u2013 F \u2013 E \u2013 D, C natural and all. No C# in this one \u2014 that lives in the chorus, which stays on the practice page for now.',
+      rest: 2, passes: 2,
+      pass: [
+        ['2', 1], ['4', 1], ['6', 1], ['2\u00B7', 1], ['1\u00B7', 1], ['6', 1], ['4', 1], ['3', 1], ['2', 3]
+      ]
+    }
   ];
-  var PASS_LEN = 24, REST = 3, START_BEAT = -5, END_BEAT = 53;
+  var START_BEAT = -5;
+  var EVENTS = [], END_BEAT = 0, songIdx = 0;
 
-  var EVENTS = [];
-  [0, PASS_LEN + REST].forEach(function (offset) {
-    var b = offset;
-    PASS.forEach(function (n) {
-      EVENTS.push({ start: b, dur: n[1], tine: tineByNum(n[0]) });
-      b += n[1];
-    });
-  });
-  EVENTS.sort(function (a, b2) { return a.start - b2.start; });
+  function buildSong(song) {
+    var evs = [], passLen = 0;
+    song.pass.forEach(function (n) { passLen += n[1]; });
+    for (var p = 0; p < song.passes; p++) {
+      var b = p * (passLen + song.rest);
+      song.pass.forEach(function (n) {
+        if (n[0] !== null) evs.push({ start: b, dur: n[1], tine: tineByNum(n[0]) });
+        b += n[1];
+      });
+    }
+    evs.sort(function (a, b2) { return a.start - b2.start; });
+    return { events: evs, end: song.passes * passLen + (song.passes - 1) * song.rest + 2 };
+  }
 
   // ---------- State ----------
   var BEAT_SECONDS = 0.48;
@@ -175,6 +208,9 @@
   var playBtn = document.getElementById('playbtn');
   var restartBtn = document.getElementById('restartbtn');
   var flipBtn = document.getElementById('flipbtn');
+  var nextBtn = document.getElementById('nextbtn');
+  var songTitleEl = document.getElementById('songtitle');
+  var songNoteEl = document.getElementById('songnote');
   var speedInput = document.getElementById('speed');
   var speedVal = document.getElementById('speedval');
   var noteNameEl = document.getElementById('notename');
@@ -198,23 +234,20 @@
     noteHead.setAttribute('transform', 'rotate(-18 128 ' + y + ')');
     noteStem.setAttribute('y1', y);
     noteStem.setAttribute('y2', y - 36);
-    if (dur >= 3) {
-      // Dotted half note: hollow head, stem, augmentation dot.
-      noteHead.setAttribute('fill', '#1a1a1a');
-      noteHead.setAttribute('stroke', '#ffe9b0');
-      noteHead.setAttribute('stroke-width', '2');
-      // Dot sits in a space: if the head is on a line (even step), use the space above it.
+    var hollow = dur >= 2;
+    noteHead.setAttribute('fill', hollow ? '#1a1a1a' : '#ffe9b0');
+    noteHead.setAttribute('stroke', hollow ? '#ffe9b0' : 'none');
+    noteHead.setAttribute('stroke-width', '2');
+    noteStem.style.display = dur >= 4 ? 'none' : '';
+    if (dur === 3) {
+      // Augmentation dot: sits in a space — if the head is on a line (even step), use the space above it.
       var dotY = (tine.step % 2 === 0) ? y - 5.5 : y;
       dotMark.setAttribute('cy', dotY);
       dotMark.style.display = '';
-      valueNameEl.textContent = 'Dotted half note';
     } else {
-      // Quarter note: filled head, stem.
-      noteHead.setAttribute('fill', '#ffe9b0');
-      noteHead.setAttribute('stroke', 'none');
       dotMark.style.display = 'none';
-      valueNameEl.textContent = 'Quarter note';
     }
+    valueNameEl.textContent = dur >= 4 ? 'Whole note' : (dur === 3 ? 'Dotted half note' : (dur === 2 ? 'Half note' : 'Quarter note'));
     if (tine.flat) {
       flatMark.style.display = '';
       flatMark.setAttribute('y', y + 8);
@@ -439,6 +472,23 @@
     flashes = {};
     showReady();
   }
+  function loadSong(i) {
+    songIdx = ((i % SONGS.length) + SONGS.length) % SONGS.length;
+    var built = buildSong(SONGS[songIdx]);
+    EVENTS = built.events;
+    END_BEAT = built.end;
+    songTitleEl.textContent = SONGS[songIdx].title;
+    songNoteEl.textContent = SONGS[songIdx].note;
+    playing = false;
+    playBtn.innerHTML = '&#9654; Play';
+    reset();
+  }
+  nextBtn.addEventListener('click', function () {
+    ensureAudio();
+    loadSong(songIdx + 1);
+    playing = true;
+    playBtn.innerHTML = '&#10073;&#10073; Pause';
+  });
   restartBtn.addEventListener('click', function () {
     ensureAudio();
     reset();
@@ -454,7 +504,7 @@
   });
 
   resize();
-  showReady();
+  loadSong(0);
   requestAnimationFrame(frame);
 })();
 </script>
