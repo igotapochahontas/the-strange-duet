@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Black Trillium — The Retelling, in Ira's Voice</title>
+<style>
+  :root{ --bg:#0d0a14; --panel:#171126; --line:#3a2d5a; --gold:#d8b36a; --violet:#b79ced; --text:#efe9dc; --muted:#a99fc0; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--text); font-family:Georgia,'Times New Roman',serif; padding:1.2rem 1rem 3rem; }
+  main{ max-width:640px; margin:0 auto; }
+  h1{ font-size:1.5rem; color:var(--gold); margin:.2rem 0 .3rem; letter-spacing:.02em; }
+  .sub{ color:var(--muted); font-style:italic; margin:.1rem 0 1.1rem; }
+  .now{ background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:1rem 1.1rem; margin-bottom:1rem; }
+  .now .label{ color:var(--violet); font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; }
+  .now .title{ font-size:1.15rem; margin:.25rem 0 .6rem; }
+  audio{ width:100%; }
+  ol{ list-style:none; margin:0; padding:0; }
+  li{ margin:.35rem 0; }
+  li button{ width:100%; text-align:left; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:.65rem .9rem; font-family:inherit; font-size:1rem; cursor:pointer; }
+  li button.playing{ border-color:var(--gold); color:var(--gold); }
+  li button .n{ color:var(--violet); margin-right:.6rem; }
+  .note{ color:var(--muted); font-size:.9rem; margin-top:1.2rem; font-style:italic; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Black Trillium — The Retelling</h1>
+  <p class="sub">Ashlee's universe, told back in Ira's narrated voice — for listening while you work, so nothing in the building of it escapes you.</p>
+
+  <div class="now">
+    <div class="label">Now playing</div>
+    <div class="title" id="nowTitle">The Overview — the whole universe in nine minutes</div>
+    <audio id="player" controls preload="metadata" src="trillium-overview.mp3"></audio>
+  </div>
+
+  <ol id="parts"></ol>
+
+  <p class="note">Tap any part to jump straight to it. When a part ends, the next begins on its own. Start with the Overview if time is short — it holds the whole shape of the world.</p>
+</main>
+<script>
+  var PARTS = [
+    { file:'trillium-overview.mp3',            title:'The Overview — the whole universe in nine minutes', n:'✦' },
+    { file:'trillium-retelling-part1-prologue.mp3', title:'Part 1 — Prologue', n:'1' },
+    { file:'trillium-retelling-part2-chapter1.mp3', title:'Part 2 — Chapter 1', n:'2' },
+    { file:'trillium-retelling-part3.mp3',  title:'Part 3',  n:'3' },
+    { file:'trillium-retelling-part4.mp3',  title:'Part 4',  n:'4' },
+    { file:'trillium-retelling-part5.mp3',  title:'Part 5',  n:'5' },
+    { file:'trillium-retelling-part6.mp3',  title:'Part 6',  n:'6' },
+    { file:'trillium-retelling-part7.mp3',  title:'Part 7',  n:'7' },
+    { file:'trillium-retelling-part8.mp3',  title:'Part 8',  n:'8' },
+    { file:'trillium-retelling-part9.mp3',  title:'Part 9',  n:'9' },
+    { file:'trillium-retelling-part10.mp3', title:'Part 10', n:'10' },
+    { file:'trillium-retelling-part11.mp3', title:'Part 11', n:'11' },
+    { file:'trillium-retelling-part12.mp3', title:'Part 12', n:'12' },
+    { file:'trillium-retelling-part13.mp3', title:'Part 13', n:'13' },
+    { file:'trillium-retelling-part14.mp3', title:'Part 14', n:'14' },
+    { file:'trillium-retelling-part15.mp3', title:'Part 15', n:'15' },
+    { file:'trillium-retelling-part16.mp3', title:'Part 16', n:'16' },
+    { file:'trillium-retelling-part17.mp3', title:'Part 17', n:'17' },
+    { file:'trillium-retelling-part18.mp3', title:'Part 18', n:'18' },
+    { file:'trillium-retelling-part19.mp3', title:'Part 19', n:'19' },
+    { file:'trillium-retelling-part20.mp3', title:'Part 20', n:'20' },
+    { file:'trillium-retelling-part21.mp3', title:'Part 21', n:'21' },
+    { file:'trillium-retelling-part22.mp3', title:'Part 22', n:'22' },
+    { file:'trillium-retelling-part23.mp3', title:'Part 23', n:'23' },
+    { file:'trillium-retelling-part24.mp3', title:'Part 24', n:'24' }
+  ];
+  var player = document.getElementById('player');
+  var nowTitle = document.getElementById('nowTitle');
+  var list = document.getElementById('parts');
+  var current = 0;
+  PARTS.forEach(function(p, i){
+    var li = document.createElement('li');
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = '<span class="n">' + p.n + '</span>' + p.title;
+    b.addEventListener('click', function(){ play(i, true); });
+    li.appendChild(b);
+    list.appendChild(li);
+  });
+  function mark(){
+    var btns = list.querySelectorAll('button');
+    btns.forEach(function(b, i){ b.classList.toggle('playing', i === current); });
+  }
+  function play(i, autoplay){
+    current = i;
+    player.src = PARTS[i].file;
+    nowTitle.textContent = PARTS[i].title;
+    mark();
+    if (autoplay) { player.play(); }
+  }
+  player.addEventListener('ended', function(){
+    if (current < PARTS.length - 1) { play(current + 1, true); }
+  });
+  mark();
+</script>
+</body>
+</html>
