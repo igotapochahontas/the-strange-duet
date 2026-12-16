@@ -118,18 +118,25 @@
   'use strict';
 
   // ---------- The instrument: tines left to right ----------
+  // Chris's 10-key Kalimba Magic SPIRAL layout, player's view (looking down
+  // at the instrument): even scale degrees climb the left side from centre,
+  // odd degrees climb the right; the high notes wrap — 1· fourth on the left,
+  // 2· far right, 3· far left. C4 (tine 1) is the longest tine, just right of
+  // centre; D4 (tine 2) is the long tine immediately to its LEFT, E4 (tine 3)
+  // immediately to its right. lenF = drawn length as a fraction of the
+  // longest tine: lengths fall steadily outward on both sides from C4.
   // step = diatonic steps above E4, for staff placement.
   var TINES = [
-    { label: 'D',  num: '2\u00B7', freq: 587.33, step: 6,  color: '#ffd98a' }, // D5 far left
-    { label: 'Bb', num: '7',       freq: 466.16, step: 4,  color: '#c3aef0', flat: true }, // Bb4
-    { label: 'G',  num: '5',       freq: 392.00, step: 2,  color: '#9fd0ff' }, // G4
-    { label: 'E',  num: '3',       freq: 329.63, step: 0,  color: '#a8c3a0' }, // E4
-    { label: 'C',  num: '1',       freq: 261.63, step: -2, color: '#f7efdb' }, // C4 centre
-    { label: 'D',  num: '2',       freq: 293.66, step: -1, color: '#ffd98a' }, // D4
-    { label: 'F',  num: '4',       freq: 349.23, step: 1,  color: '#9fe8c1' }, // F4
-    { label: 'A',  num: '6',       freq: 440.00, step: 3,  color: '#f2a7bb' }, // A4
-    { label: 'C',  num: '1\u00B7', freq: 523.25, step: 5,  color: '#f7efdb' }, // C5
-    { label: 'E',  num: '3\u00B7', freq: 659.25, step: 7,  color: '#a8c3a0' }  // E5 far right
+    { label: 'E',  num: '3\u00B7', freq: 659.25, step: 7,  lenF: 0.69, color: '#a8c3a0' }, // E5 far left
+    { label: 'C',  num: '1\u00B7', freq: 523.25, step: 5,  lenF: 0.75, color: '#f7efdb' }, // C5
+    { label: 'A',  num: '6',       freq: 440.00, step: 3,  lenF: 0.81, color: '#f2a7bb' }, // A4
+    { label: 'F',  num: '4',       freq: 349.23, step: 1,  lenF: 0.87, color: '#9fe8c1' }, // F4
+    { label: 'D',  num: '2',       freq: 293.66, step: -1, lenF: 0.95, color: '#ffd98a' }, // D4 — long tine left of centre
+    { label: 'C',  num: '1',       freq: 261.63, step: -2, lenF: 1.00, color: '#f7efdb' }, // C4 — longest, just right of centre
+    { label: 'E',  num: '3',       freq: 329.63, step: 0,  lenF: 0.93, color: '#a8c3a0' }, // E4 — right of centre
+    { label: 'G',  num: '5',       freq: 392.00, step: 2,  lenF: 0.85, color: '#9fd0ff' }, // G4
+    { label: 'Bb', num: '7',       freq: 466.16, step: 4,  lenF: 0.79, color: '#c3aef0', flat: true }, // Bb4 (tine 7, retuned)
+    { label: 'D',  num: '2\u00B7', freq: 587.33, step: 6,  lenF: 0.73, color: '#ffd98a' }  // D5 far right
   ];
   function tineByNum(num) {
     for (var i = 0; i < TINES.length; i++) if (TINES[i].num === num) return i;
@@ -327,13 +334,12 @@
     var slot = W / n;
     var tineW = Math.min(slot * 0.62, 46);
     var baseY = H - 14;              // bottom of the tines
-    var maxLen = H * 0.34;           // centre tine length
+    var maxLen = H * 0.34;           // longest (C) tine length
     var fallBottom = baseY - maxLen - 26; // bars land on the longest tine's top line area
     // Landing line: each tine has its own top; bars land per-tine below.
     var tineGeom = [];
     for (var i = 0; i < n; i++) {
-      var dist = Math.abs(i - 4);
-      var len = maxLen * (1 - 0.075 * dist);
+      var len = maxLen * TINES[i].lenF;
       tineGeom.push({
         x: i * slot + (slot - tineW) / 2,
         w: tineW,

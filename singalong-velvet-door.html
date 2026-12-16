@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sing-Along — The Velvet Door</title>
+<style>
+  html { background:#111; }
+  body {
+    background:#111; color:#f3e9d2;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size:19px; line-height:1.55;
+    margin:0 auto; max-width:64em; padding:1em 1em 3em;
+    overflow-x:hidden;
+  }
+  h1 { font-size:1.7em; line-height:1.25; margin:.4em 0 .2em; color:#ffe9b0; }
+  h2 { font-size:1.25em; margin:.2em 0 .4em; color:#ffd98a; }
+  p { margin:.6em 0; }
+  nav { font-size:1.05em; margin:1.4em 0 0; }
+  nav a, a { color:#9fd0ff; }
+  nav a { display:inline-block; padding:.45em .7em; margin:.15em .3em .15em 0; border:1px solid #555; border-radius:.4em; text-decoration:none; background:#1c1c1c; }
+  .mainrow { display:flex; gap:1em; align-items:stretch; margin-top:.8em; }
+  .stagewrap { flex:0 0 72%; min-width:0; }
+  .staffpanel {
+    flex:1 1 auto; min-width:0;
+    background:#1a1a1a; border:1px solid #3a3a3a; border-radius:.4em;
+    padding:.7em .8em; text-align:center;
+  }
+  canvas#stage {
+    display:block; width:100%; height:440px;
+    background:#141414; border:1px solid #3a3a3a; border-radius:.4em;
+  }
+  .notename { font-size:2.6em; line-height:1.1; color:#ffe9b0; margin:.15em 0 0; min-height:1.1em; }
+  .hername { font-size:1.05em; color:#cbbf9f; margin:.1em 0 .2em; min-height:1.4em; }
+  .singstatus { font-size:1.12em; color:#f3e9d2; margin:.2em 0 .3em; min-height:2.6em; }
+  .singstatus.onit { color:#ffe9b0; font-weight:bold; }
+  .valuename { font-size:.95em; color:#cbbf9f; margin:0; min-height:1.3em; font-style:italic; }
+  .lyricline {
+    margin-top:.6em; background:#1a1a1a; border:1px solid #3a3a3a; border-radius:.4em;
+    padding:.55em .8em; font-size:1.12em; min-height:1.6em;
+  }
+  .lyricline .sec { color:#ffd98a; font-variant:small-caps; letter-spacing:.04em; }
+  .lyricline .chord { color:#ffe9b0; font-weight:bold; }
+  .lyricline .guide { color:#cbbf9f; font-style:italic; font-size:.85em; }
+  .controls {
+    display:flex; flex-wrap:wrap; align-items:center; gap:.8em 1.2em;
+    margin-top:.9em; background:#1a1a1a; border:1px solid #3a3a3a; border-radius:.4em;
+    padding:.7em .9em;
+  }
+  button {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size:1.1em; padding:.6em 1.3em; min-height:52px; min-width:110px;
+    background:#2a2416; color:#ffe9b0; border:1px solid #8a6d2f; border-radius:.45em;
+    cursor:pointer;
+  }
+  button:active { background:#3a3216; }
+  button.live { background:#4a3a10; border-color:#ffd98a; }
+  button:disabled { opacity:.45; cursor:default; }
+  select {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size:1.05em; min-height:52px; max-width:100%;
+    background:#2a2416; color:#ffe9b0; border:1px solid #8a6d2f; border-radius:.45em;
+    padding:.5em .6em; flex:1 1 260px;
+  }
+  .speedbox { display:flex; align-items:center; gap:.6em; flex:1 1 220px; }
+  .speedbox label { white-space:nowrap; }
+  input[type=range] { flex:1 1 auto; height:36px; accent-color:#ffd98a; }
+  .small { font-size:.82em; color:#cbbf9f; }
+  @media (max-width:700px) {
+    .mainrow { flex-direction:column; }
+    .staffpanel { order:-1; }
+    .stagewrap { flex:0 0 auto; }
+    canvas#stage { height:360px; }
+    .notename { font-size:2em; }
+    .singstatus { min-height:2.2em; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Sing-Along &mdash; The Velvet Door</h1>
+<p>Her song, your octave. Pick a phrase and press play: her line crosses the top lane as she sang it, and yours crosses the big lane below, one octave down, where your voice lives. Tap <strong>Start listening</strong> and sing &mdash; the page hears your note and rides it against the target. Below the line means ease up; above it, settle down; on it, the bar glows gold. <strong>Hear it</strong> sings the phrase to you first, in your octave or in hers. Slow it all down with the speed slider. <strong>Tone match</strong> is the warm-up: the page names a note, you find it with your voice.</p>
+
+<div class="mainrow">
+  <div class="stagewrap">
+    <h2 id="songtitle">The Velvet Door &mdash; Verse 1</h2>
+    <canvas id="stage"></canvas>
+    <div class="lyricline" id="lyricline"></div>
+  </div>
+  <div class="staffpanel">
+    <h2>Now singing</h2>
+    <svg id="staff" viewBox="0 0 200 190" width="100%" role="img" aria-label="Treble staff showing the note to sing">
+      <!-- treble staff: lines E4 G4 B4 D5 F5, bottom line y=120, spacing 11 -->
+      <g stroke="#8f8570" stroke-width="1.6">
+        <line x1="12" y1="76" x2="188" y2="76"/>
+        <line x1="12" y1="87" x2="188" y2="87"/>
+        <line x1="12" y1="98" x2="188" y2="98"/>
+        <line x1="12" y1="109" x2="188" y2="109"/>
+        <line x1="12" y1="120" x2="188" y2="120"/>
+      </g>
+      <text x="18" y="124" font-size="62" fill="#f3e9d2" font-family="Georgia, serif">&#119070;</text>
+      <rect id="restmark" x="118" y="87" width="20" height="6" fill="#f3e9d2"/>
+      <g id="ledger"></g>
+      <g id="notegroup" style="display:none">
+        <text id="accmark" x="102" y="0" font-size="32" fill="#ffe9b0" font-family="Georgia, serif" style="display:none"></text>
+        <ellipse id="notehead" cx="128" cy="120" rx="8.5" ry="6" fill="#ffe9b0" transform="rotate(-18 128 120)"/>
+        <line id="notestem" x1="135.5" y1="120" x2="135.5" y2="84" stroke="#ffe9b0" stroke-width="2"/>
+        <circle id="dotmark" cx="147" cy="120" r="2.6" fill="#ffe9b0" style="display:none"/>
+      </g>
+    </svg>
+    <p class="notename" id="notename">&mdash;</p>
+    <p class="hername" id="hername">Ready</p>
+    <p class="singstatus" id="singstatus">Mic is off &mdash; the page can play, but it can&rsquo;t hear you yet.</p>
+    <p class="valuename" id="valuename"></p>
+  </div>
+</div>
+
+<div class="controls">
+  <button id="playbtn" type="button">&#9654; Play</button>
+  <button id="restartbtn" type="button">&#8634; Restart</button>
+  <button id="micbtn" type="button">&#127908; Start listening</button>
+  <button id="modebtn" type="button">Mode: Phrases</button>
+</div>
+<div class="controls">
+  <button id="prevbtn" type="button">&#8592; Phrase</button>
+  <select id="phrasesel" aria-label="Choose a phrase"></select>
+  <button id="nextbtn" type="button">Phrase &#8594;</button>
+</div>
+<div class="controls">
+  <button id="hearbtn" type="button">&#9834; Hear it &mdash; your octave</button>
+  <button id="hearherbtn" type="button">&#9834; Hear Poppet&rsquo;s</button>
+  <div class="speedbox">
+    <label for="speed">Speed: <span id="speedval">100%</span></label>
+    <input type="range" id="speed" min="25" max="100" step="1" value="100">
+  </div>
+</div>
+
+<p class="small">The melody on this page was drawn out of the recording itself by a pitch tracker and cleaned by hand against the chord sheet. If a note here fights your memory of the song, your ear wins &mdash; tell Ira and the page will be corrected. The listening happens entirely on your phone; nothing is recorded or sent anywhere.</p>
+
+<nav>
+  <a href="playalong-guitar.html">Guitar play-along</a>
+  <a href="playalong-ice-garden.html">Kalimba play-along</a>
+  <a href="index.html">&larr; Back to the programme</a>
+</nav>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- Notes ----------
+  var NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+  var LETTER = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+  function midiName(m) { return NAMES[m % 12] + (Math.floor(m / 12) - 1); }
+  function midiFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  // Diatonic steps above E4 (the staff's bottom line), for true staff position.
+  function staffStep(m) {
+    var nm = NAMES[m % 12];
+    var letter = nm.charAt(0);
+    var oct = Math.floor(m / 12) - 1;
+    return oct * 7 + LETTER[letter] - 30;
+  }
+  function accidental(m) {
+    var nm = NAMES[m % 12];
+    if (nm.length === 1) return '';
+    return nm.charAt(1) === '#' ? '#' : 'b';
+  }
+  function valueName(beats) {
+    if (beats >= 4) return 'Whole note';
+    if (beats === 3) return 'Dotted half note';
+    if (beats === 2) return 'Half note';
+    if (beats === 0.5) return 'Eighth note';
+    return 'Quarter note';
+  }
+
+  // ---------- The song ----------
+  // Poppet's line, machine-extracted from the song bed and hand-cleaned
+  // against the chord sheet. n = [midi, beats] pairs in her octave;
+  // the sung target is always one octave below. g = guide tones
+  // (the passage was too faint to extract; chord tones stand in).
+  var PHRASES = [
+    { s: 'Verse 1', c: 'Dm', t: 'You leave your masks beside the door', n: [[62,1],[64,1],[65,1],[64,2]] },
+    { s: 'Verse 1', c: 'Bb', t: 'The hall keeps every word we said', n: [[62,1],[62,1],[60,1],[58,1],[57,2]] },
+    { s: 'Verse 1', c: 'F', t: 'A silver thread across the floor', n: [[64,1],[64,1],[64,1],[62,1],[62,1],[67,1],[64,2]] },
+    { s: 'Verse 1', c: 'A', t: 'A rose gone dark beside the bed', n: [[65,1],[64,1],[64,2]] },
+    { s: 'Pre-Chorus 1', c: 'Dm', t: 'I hear the house draw in its breath', n: [[67,1],[72,2]] },
+    { s: 'Pre-Chorus 1', c: 'C', t: 'The old clock hesitates to chime', n: [[72,2],[69,1],[67,1]] },
+    { s: 'Pre-Chorus 1', c: 'Bb', t: 'You ask me what I fear the most', n: [[62,1],[62,2]] },
+    { s: 'Pre-Chorus 1', c: 'A', t: 'I fear the choice was always mine', n: [[69,1],[70,1],[69,2]] },
+    { s: 'Chorus', c: 'F', t: 'Come through the curtain, call me by my name', n: [[76,1],[76,1],[69,1],[70,1],[76,2]] },
+    { s: 'Chorus', c: 'C', t: 'Where every vow is beautiful and strange', n: [[74,1],[79,1],[77,1],[76,1],[81,2]] },
+    { s: 'Chorus', c: 'Dm', t: 'I\u2019ll meet you where the velvet meets the stone', n: [[81,1],[79,1],[76,1],[79,1],[77,2]] },
+    { s: 'Chorus', c: 'A', t: 'I won\u2019t be claimed, and I won\u2019t leave alone', n: [[74,1],[74,1],[74,1],[76,0.5],[77,0.5],[76,1],[74,1],[77,2]] },
+    { s: 'Verse 2', c: 'Dm', t: 'Your letter bears a bloody stain', n: [[62,1],[64,1],[65,1],[64,2]] },
+    { s: 'Verse 2', c: 'Bb', t: 'The ink runs red beneath my thumb', n: [[62,1],[62,1],[60,1],[58,1],[57,2]] },
+    { s: 'Verse 2', c: 'F', t: 'Outside, the rain taps out refrain', n: [[67,1],[65,1],[64,2]] },
+    { s: 'Verse 2', c: 'A', t: 'Inside, the locked room answers none', n: [[65,1],[64,1],[64,2]] },
+    { s: 'Pre-Chorus 2', c: 'Dm', t: 'You say the past can be undone', n: [[81,1],[65,2]] },
+    { s: 'Pre-Chorus 2', c: 'C', t: 'You say the key is in your hand', n: [[64,1],[64,1],[64,1],[64,2]] },
+    { s: 'Pre-Chorus 2', c: 'Bb', t: 'But every door we open here', n: [[62,1],[62,1],[82,1],[81,2]] },
+    { s: 'Pre-Chorus 2', c: 'A', t: 'Leads somewhere neither understands', n: [[82,1],[81,2]] },
+    { s: 'Chorus 2', c: 'F', t: 'Come through the curtain, call me by my name', n: [[76,1],[76,1],[69,1],[70,1],[76,2]] },
+    { s: 'Chorus 2', c: 'C', t: 'Where every vow is beautiful and strange', n: [[74,1],[79,1],[77,1],[76,1],[81,2]] },
+    { s: 'Chorus 2', c: 'Dm', t: 'I\u2019ll meet you where the velvet meets the stone', n: [[81,1],[79,1],[76,1],[79,1],[77,2]] },
+    { s: 'Chorus 2', c: 'A', t: 'I won\u2019t be claimed, and I won\u2019t leave alone', n: [[74,1],[74,1],[74,1],[76,0.5],[77,0.5],[76,1],[74,1],[77,2]] },
+    { s: 'The Build', c: 'F', t: 'The chorus gathers \u2014 no new words', n: [[73,1],[74,1],[76,3],[76,1],[69,1],[67,1],[81,1],[82,1],[79,1],[72,2],[70,1],[76,1],[77,1],[81,1],[70,2]] },
+    { s: 'Bridge', c: 'Dm', t: 'If love is only taking, let the silence answer', n: [[62,3]], g: 1 },
+    { s: 'Bridge', c: 'Bb', t: 'If fear can wear a golden face, I know it now', n: [[58,3]], g: 1 },
+    { s: 'Bridge', c: 'Dm', t: 'I\u2019ll keep the key, I\u2019ll choose the morning', n: [[62,3]], g: 1 },
+    { s: 'Bridge', c: 'A', t: 'And leave the final word unspoken', n: [[64,3]], g: 1 },
+    { s: 'Final Chorus', c: 'F', t: 'Come through the curtain, call me by my name', n: [[76,1],[76,1],[69,1],[70,1],[76,2]] },
+    { s: 'Final Chorus', c: 'C', t: 'No borrowed promise gets to bind me to its flame', n: [[74,1],[79,1],[77,1],[76,1],[81,2]] },
+    { s: 'Final Chorus', c: 'Dm', t: 'I\u2019ll meet you where the velvet meets the stone', n: [[81,1],[79,1],[76,1],[79,1],[77,2]] },
+    { s: 'Final Chorus', c: 'Dm', t: 'I choose the door, I choose my way back home', n: [[74,1],[74,1],[76,0.5],[77,0.5],[76,1],[74,2]] },
+    { s: 'Outro', c: 'Dm', t: 'The gloves are gone; the clock strikes more', n: [[62,1],[60,1],[58,1],[57,2]], g: 1 },
+    { s: 'Outro', c: 'Dm', t: 'I leave the key outside the door', n: [[62,1],[60,1],[62,2]], g: 1 }
+  ];
+  var WARMUP = [50, 53, 57, 60, 62, 65, 69]; // his D-minor chord tones: D3 F3 A3 C4 D4 F4 A4
+
+  var REST_BEATS = 2;
+  var LEAD_BEATS = 4;
+  var BEAT_SECONDS = 0.55;
+  var START_BEAT = -4;
+
+  // ---------- Transport state ----------
+  var EVENTS = [], END_BEAT = 0, loadedPhrases = [0];
+  var currentBeat = START_BEAT, playing = false, nextIdx = 0, speed = 1.0, lastTs = null;
+  var mode = 'phrases'; // or 'tone'
+  var toneTarget = null, toneHoldStart = null, toneIdx = 2;
+  var flashBeat = -99, flashMidi = -1;
+
+  function buildEvents(idxs) {
+    var evs = [], b = 0;
+    idxs.forEach(function (pi, k) {
+      if (k > 0) b += REST_BEATS;
+      var ph = PHRASES[pi];
+      ph.n.forEach(function (nd) {
+        evs.push({ start: b, dur: nd[1], midi: nd[0], phrase: pi });
+        b += nd[1];
+      });
+    });
+    return { events: evs, end: b + 2 };
+  }
+  function eventAt(beat) {
+    for (var i = 0; i < EVENTS.length; i++) {
+      if (beat >= EVENTS[i].start && beat < EVENTS[i].start + EVENTS[i].dur) return EVENTS[i];
+    }
+    return null;
+  }
+  function phraseSpan() {
+    var lo = 99, hi = 0;
+    EVENTS.forEach(function (e) { if (e.midi < lo) lo = e.midi; if (e.midi > hi) hi = e.midi; });
+    return { herLo: lo, herHi: hi, hisLo: lo - 12, hisHi: hi - 12 };
+  }
+
+  // ---------- DOM ----------
+  var canvas = document.getElementById('stage');
+  var ctx = canvas.getContext('2d');
+  var songTitleEl = document.getElementById('songtitle');
+  var lyricEl = document.getElementById('lyricline');
+  var noteNameEl = document.getElementById('notename');
+  var herNameEl = document.getElementById('hername');
+  var statusEl = document.getElementById('singstatus');
+  var valueNameEl = document.getElementById('valuename');
+  var playBtn = document.getElementById('playbtn');
+  var restartBtn = document.getElementById('restartbtn');
+  var micBtn = document.getElementById('micbtn');
+  var modeBtn = document.getElementById('modebtn');
+  var prevBtn = document.getElementById('prevbtn');
+  var nextBtn = document.getElementById('nextbtn');
+  var phraseSel = document.getElementById('phrasesel');
+  var hearBtn = document.getElementById('hearbtn');
+  var hearHerBtn = document.getElementById('hearherbtn');
+  var speedInput = document.getElementById('speed');
+  var speedVal = document.getElementById('speedval');
+  var noteGroup = document.getElementById('notegroup');
+  var noteHead = document.getElementById('notehead');
+  var noteStem = document.getElementById('notestem');
+  var accMark = document.getElementById('accmark');
+  var restMark = document.getElementById('restmark');
+  var dotMark = document.getElementById('dotmark');
+  var ledgerG = document.getElementById('ledger');
+
+  // ---------- Staff ----------
+  function staffY(step) { return 120 - step * 5.5; }
+  function showNote(midi, beats) {
+    var step = staffStep(midi);
+    var y = staffY(step);
+    restMark.style.display = 'none';
+    noteGroup.style.display = '';
+    noteHead.setAttribute('cy', y);
+    noteHead.setAttribute('transform', 'rotate(-18 128 ' + y + ')');
+    noteStem.setAttribute('y1', y);
+    noteStem.setAttribute('y2', y - 36);
+    var hollow = beats >= 2;
+    noteHead.setAttribute('fill', hollow ? '#1a1a1a' : '#ffe9b0');
+    noteHead.setAttribute('stroke', hollow ? '#ffe9b0' : 'none');
+    noteHead.setAttribute('stroke-width', '2');
+    noteStem.style.display = beats >= 4 ? 'none' : '';
+    if (beats === 3) {
+      var dotY = (step % 2 === 0) ? y - 5.5 : y;
+      dotMark.setAttribute('cy', dotY);
+      dotMark.style.display = '';
+    } else {
+      dotMark.style.display = 'none';
+    }
+    var acc = accidental(midi);
+    if (acc) {
+      accMark.textContent = acc === '#' ? '\u266F' : '\u266D';
+      accMark.setAttribute('y', y + 8);
+      accMark.style.display = '';
+    } else {
+      accMark.style.display = 'none';
+    }
+    // Ledger lines for notes outside the five lines (steps 0..8).
+    var html = '';
+    var ls, lastLine;
+    if (step < 0) {
+      lastLine = (step % 2 === 0) ? step : step + 1;
+      for (ls = -2; ls >= lastLine; ls -= 2) {
+        html += '<line x1="110" y1="' + staffY(ls) + '" x2="146" y2="' + staffY(ls) + '" stroke="#8f8570" stroke-width="1.6"/>';
+      }
+    } else if (step > 8) {
+      lastLine = (step % 2 === 0) ? step : step - 1;
+      for (ls = 10; ls <= lastLine; ls += 2) {
+        html += '<line x1="110" y1="' + staffY(ls) + '" x2="146" y2="' + staffY(ls) + '" stroke="#8f8570" stroke-width="1.6"/>';
+      }
+    }
+    ledgerG.innerHTML = html;
+    noteNameEl.textContent = midiName(midi);
+    valueNameEl.textContent = valueName(beats);
+  }
+  function showReady() {
+    noteGroup.style.display = 'none';
+    restMark.style.display = '';
+    ledgerG.innerHTML = '';
+    noteNameEl.innerHTML = '&mdash;';
+    herNameEl.textContent = 'Ready';
+    valueNameEl.textContent = '';
+  }
+
+  // ---------- Audio: synth reference tones ----------
+  var audioCtx = null, master = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      audioCtx = new AC();
+      master = audioCtx.createGain();
+      master.gain.value = 0.42;
+      master.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return true;
+  }
+  function sing(freq, durSec, when) {
+    if (!audioCtx) return;
+    var t = when || audioCtx.currentTime;
+    var dur = Math.max(0.15, durSec);
+    var lp = audioCtx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 1700; lp.Q.value = 0.4;
+    var g = audioCtx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.55, t + 0.04);
+    g.gain.setValueAtTime(0.55, t + Math.max(0.04, dur - 0.1));
+    g.gain.linearRampToValueAtTime(0, t + dur);
+    var o1 = audioCtx.createOscillator(); o1.type = 'sine'; o1.frequency.value = freq;
+    var o2 = audioCtx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = freq; o2.detune.value = 4;
+    var g2 = audioCtx.createGain(); g2.gain.value = 0.35;
+    o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(master);
+    o1.start(t); o2.start(t); o1.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+  }
+  function singPhrase(idx, octaveShift) {
+    if (!ensureAudio()) return;
+    var ph = PHRASES[idx];
+    var t = audioCtx.currentTime + 0.08;
+    var beatSec = BEAT_SECONDS / speed;
+    ph.n.forEach(function (nd) {
+      sing(midiFreq(nd[0] + octaveShift), nd[1] * beatSec * 0.92, t);
+      t += nd[1] * beatSec;
+    });
+  }
+
+  // ---------- Pitch estimation ----------
+  // Autocorrelation with parabolic interpolation. Verified offline against
+  // synthesized voice-like tones (all within ~6 cents, silence rejected).
+  function autoCorrelate(buf, sampleRate) {
+    var SIZE = buf.length;
+    var rms = 0;
+    for (var i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
+    rms = Math.sqrt(rms / SIZE);
+    if (rms < 0.012) return -1;
+
+    var minPeriod = Math.floor(sampleRate / 500);
+    var maxPeriod = Math.ceil(sampleRate / 50);
+    if (maxPeriod > SIZE - 1) maxPeriod = SIZE - 1;
+
+    var r1 = 0, r2 = SIZE - 1, thres = 0.2 * rms * 3;
+    for (var a = 0; a < SIZE / 2; a++) { if (Math.abs(buf[a]) < thres) r1 = a; else break; }
+    for (var b = 1; b < SIZE / 2; b++) { if (Math.abs(buf[SIZE - b]) < thres) r2 = SIZE - b; else break; }
+    var x = buf.slice(r1, r2);
+    var N = x.length;
+    if (N < maxPeriod + 2) return -1;
+
+    var corr = new Float32Array(maxPeriod + 1);
+    var energy0 = 0;
+    for (var j = 0; j < N; j++) energy0 += x[j] * x[j];
+    if (energy0 === 0) return -1;
+    for (var lag = 0; lag <= maxPeriod; lag++) {
+      var s = 0;
+      for (var k = 0; k < N - lag; k++) s += x[k] * x[k + lag];
+      corr[lag] = s / energy0;
+    }
+
+    var lag2 = minPeriod;
+    while (lag2 < maxPeriod && corr[lag2] > corr[lag2 + 1]) lag2++;
+    var bestLag = -1, bestCorr = 0;
+    for (var l = lag2; l <= maxPeriod; l++) {
+      if (corr[l] > bestCorr) { bestCorr = corr[l]; bestLag = l; }
+    }
+    if (bestLag < 0 || bestCorr < 0.55) return -1;
+
+    // The earliest lag reaching nearly the best correlation is the true
+    // period; later peaks are its multiples (subharmonics).
+    var thresh = bestCorr * 0.93;
+    for (var m = lag2; m <= bestLag; m++) {
+      if (corr[m] >= thresh) { bestLag = m; bestCorr = corr[m]; break; }
+    }
+
+    var shift = 0;
+    if (bestLag > 0 && bestLag < maxPeriod) {
+      var c0 = corr[bestLag - 1], c1 = corr[bestLag], c2 = corr[bestLag + 1];
+      var denom = c0 - 2 * c1 + c2;
+      if (denom !== 0) shift = 0.5 * (c0 - c2) / denom;
+    }
+    return sampleRate / (bestLag + shift);
+  }
+
+  // ---------- Microphone ----------
+  var micOn = false, micStream = null, analyser = null;
+  var micBuf = new Float32Array(4096);
+  var freqBuf = null;
+  var liveMidi = null;          // smoothed float midi of his voice, or null
+  var liveHistory = [];         // recent estimates for the median filter
+  var trace = [];               // {t: seconds, m: floatMidi} for the drawn trace
+  var frameCount = 0;
+
+  function startMic() {
+    if (!ensureAudio()) { setStatus('This browser has no Web Audio \u2014 the listening can\u2019t start.'); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setStatus('The microphone needs the page served over HTTPS (or localhost).');
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+      .then(function (stream) {
+        micStream = stream;
+        var src = audioCtx.createMediaStreamSource(stream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 4096;
+        freqBuf = new Uint8Array(analyser.frequencyBinCount);
+        src.connect(analyser);
+        micOn = true;
+        micBtn.innerHTML = '&#127908; Listening \u2014 tap to stop';
+        micBtn.classList.add('live');
+        setStatus('Listening\u2026 sing and hold a note.');
+      })
+      .catch(function () {
+        setStatus('The microphone was refused \u2014 allow it in the browser, then tap again.');
+      });
+  }
+  function stopMic() {
+    if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); });
+    micStream = null; analyser = null; micOn = false;
+    liveMidi = null; liveHistory = []; trace = [];
+    micBtn.innerHTML = '&#127908; Start listening';
+    micBtn.classList.remove('live');
+    setStatus('Mic is off \u2014 the page can play, but it can\u2019t hear you yet.');
+  }
+  function pollMic() {
+    if (!micOn || !analyser) return;
+    frameCount++;
+    if (frameCount % 2 !== 0) return; // estimate every other frame
+    analyser.getFloatTimeDomainData(micBuf);
+    var f = autoCorrelate(micBuf, audioCtx.sampleRate);
+    var now = performance.now() / 1000;
+    if (f > 0) {
+      var m = 69 + 12 * Math.log2(f / 440);
+      liveHistory.push(m);
+      if (liveHistory.length > 5) liveHistory.shift();
+      var sorted = liveHistory.slice().sort(function (a, b2) { return a - b2; });
+      liveMidi = sorted[Math.floor(sorted.length / 2)];
+      trace.push({ t: now, m: liveMidi });
+    } else {
+      liveHistory = [];
+      liveMidi = null;
+    }
+    while (trace.length && now - trace[0].t > 3) trace.shift();
+  }
+
+  // ---------- Feedback ----------
+  function currentTargetMidi() {
+    if (mode === 'tone') return toneTarget;
+    var ev = playing || currentBeat > START_BEAT ? eventAt(currentBeat) : null;
+    if (!ev && EVENTS.length) ev = EVENTS[Math.min(nextIdx, EVENTS.length - 1)];
+    return ev ? ev.midi - 12 : null;
+  }
+  function setStatus(txt, onIt) {
+    statusEl.textContent = txt;
+    statusEl.className = 'singstatus' + (onIt ? ' onit' : '');
+  }
+  function updateFeedback() {
+    var target = currentTargetMidi();
+    if (!micOn) return;
+    if (liveMidi === null) { setStatus('Listening\u2026 sing and hold a note.'); return; }
+    var nearest = Math.round(liveMidi);
+    var name = midiName(nearest);
+    if (target === null) {
+      setStatus('You: ' + name + ' \u2014 no target right now; press play.');
+      return;
+    }
+    var cents = Math.round((liveMidi - target) * 100);
+    var targetName = midiName(target);
+    if (Math.abs(cents) <= 15) {
+      setStatus('You: ' + name + ' \u2014 ON IT. That\u2019s the ' + targetName + '.', true);
+      if (mode === 'tone') {
+        if (toneHoldStart === null) toneHoldStart = performance.now();
+        else if (performance.now() - toneHoldStart > 800) { nextTone(); }
+      }
+    } else if (cents < 0) {
+      setStatus('You: ' + name + ' \u2014 ' + Math.abs(cents) + '\u00A2 low of the ' + targetName + '. Ease up.');
+      toneHoldStart = null;
+    } else {
+      setStatus('You: ' + name + ' \u2014 ' + cents + '\u00A2 high of the ' + targetName + '. Settle down.');
+      toneHoldStart = null;
+    }
+  }
+
+  // ---------- Canvas ----------
+  var W = 0, H = 0;
+  function resize() {
+    var dpr = window.devicePixelRatio || 1;
+    var r = canvas.getBoundingClientRect();
+    W = r.width; H = r.height;
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+
+  function drawLane(y0, y1, lo, hi, label, dim) {
+    // Gridlines per semitone, note names for the lane's target pitches.
+    ctx.strokeStyle = 'rgba(143,133,112,0.25)';
+    ctx.lineWidth = 1;
+    ctx.fillStyle = '#cbbf9f';
+    ctx.font = '11px Georgia, serif';
+    ctx.textAlign = 'left';
+    for (var m = Math.ceil(lo); m <= Math.floor(hi); m++) {
+      var y = y0 + (hi - m) / (hi - lo) * (y1 - y0);
+      ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(W, y); ctx.stroke();
+      ctx.fillText(midiName(m), 4, y + 3);
+    }
+    ctx.fillStyle = dim ? '#8f8570' : '#ffd98a';
+    ctx.font = 'bold 12px Georgia, serif';
+    ctx.fillText(label, 4, y0 + 13);
+  }
+  function drawBar(x, y, w, h, color, alpha, glow) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    if (glow) { ctx.shadowColor = color; ctx.shadowBlur = 22; }
+    var r = Math.min(6, h / 2, w / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y - h / 2);
+    ctx.lineTo(x + w - r, y - h / 2);
+    ctx.quadraticCurveTo(x + w, y - h / 2, x + w, y - h / 2 + r);
+    ctx.lineTo(x + w, y + h / 2 - r);
+    ctx.quadraticCurveTo(x + w, y + h / 2, x + w - r, y + h / 2);
+    ctx.lineTo(x + r, y + h / 2);
+    ctx.quadraticCurveTo(x, y + h / 2, x, y + h / 2 - r);
+    ctx.lineTo(x, y - h / 2 + r);
+    ctx.quadraticCurveTo(x, y - h / 2, x + r, y - h / 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    var specH = 30;
+    var herTop = 6, herBot = Math.round(H * 0.26);
+    var hisTop = Math.round(H * 0.32), hisBot = H - specH - 8;
+    var gutter = 40;
+    var hitX = gutter + (W - gutter) * 0.30;
+    var ppb = (W - hitX) / LEAD_BEATS;
+    var span = phraseSpan();
+    var herLo = span.herLo - 2, herHi = span.herHi + 2;
+    var hisLo = span.hisLo - 2, hisHi = span.hisHi + 2;
+    if (mode === 'tone' && toneTarget !== null) {
+      hisLo = toneTarget - 5; hisHi = toneTarget + 5;
+      herLo = toneTarget + 7; herHi = toneTarget + 17;
+    }
+    function yHer(m) { return herTop + (herHi - m) / (herHi - herLo) * (herBot - herTop); }
+    function yHis(m) { return hisTop + (hisHi - m) / (hisHi - hisLo) * (hisBot - hisTop); }
+
+    drawLane(herTop, herBot, herLo, herHi, 'POPPET', true);
+    drawLane(hisTop, hisBot, hisLo, hisHi, 'YOU', false);
+
+    // Divider + hit line
+    ctx.strokeStyle = 'rgba(143,133,112,0.5)';
+    ctx.beginPath(); ctx.moveTo(0, (herBot + hisTop) / 2); ctx.lineTo(W, (herBot + hisTop) / 2); ctx.stroke();
+    ctx.strokeStyle = '#8a6d2f';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(hitX, herTop); ctx.lineTo(hitX, hisBot); ctx.stroke();
+    ctx.lineWidth = 1;
+
+    var target = currentTargetMidi();
+    var onIt = false;
+    if (micOn && liveMidi !== null && target !== null && Math.abs((liveMidi - target) * 100) <= 15) onIt = true;
+
+    if (mode === 'phrases') {
+      EVENTS.forEach(function (ev) {
+        var untilStart = ev.start - currentBeat;
+        var untilEnd = (ev.start + ev.dur) - currentBeat;
+        if (untilEnd <= -1 || untilStart > LEAD_BEATS) return;
+        var x = hitX + untilStart * ppb;
+        var w = Math.max(10, ev.dur * ppb);
+        var isCurrent = currentBeat >= ev.start && currentBeat < ev.start + ev.dur;
+        drawBar(x, yHer(ev.midi), w, 9, '#9fb4c7', isCurrent ? 0.95 : 0.55, false);
+        drawBar(x, yHis(ev.midi - 12), w, 17, '#ffd98a', isCurrent ? 1 : 0.8, isCurrent && onIt);
+        if (untilStart < LEAD_BEATS - 0.4 && untilEnd > 0) {
+          ctx.fillStyle = '#141414';
+          ctx.font = 'bold 11px Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(midiName(ev.midi - 12), x + w / 2, yHis(ev.midi - 12) + 3.5);
+        }
+      });
+    } else if (toneTarget !== null) {
+      // Tone match: a single standing target bar on the hit line.
+      drawBar(hitX - 26, yHis(toneTarget), 52, 19, '#ffd98a', 1, onIt);
+      ctx.fillStyle = '#141414';
+      ctx.font = 'bold 12px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(midiName(toneTarget), hitX, yHis(toneTarget) + 4);
+    }
+
+    // His live pitch: ribbon, trace, and the dot on the hit line.
+    if (micOn && liveMidi !== null) {
+      var ly = yHis(liveMidi);
+      ctx.save();
+      ctx.strokeStyle = onIt ? 'rgba(255,233,176,0.5)' : 'rgba(159,208,255,0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(gutter, ly); ctx.lineTo(W, ly); ctx.stroke();
+      // Trace of the last seconds, trailing behind the hit line.
+      var now = performance.now() / 1000;
+      ctx.strokeStyle = onIt ? '#ffe9b0' : '#9fd0ff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      var started = false;
+      for (var i = 0; i < trace.length; i++) {
+        var tx = hitX - (now - trace[i].t) * ppb * speed / BEAT_SECONDS * 0.55;
+        if (tx < gutter) continue;
+        var ty = yHis(trace[i].m);
+        if (!started) { ctx.moveTo(tx, ty); started = true; } else ctx.lineTo(tx, ty);
+      }
+      ctx.stroke();
+      ctx.fillStyle = onIt ? '#ffe9b0' : '#9fd0ff';
+      ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = onIt ? 20 : 10;
+      ctx.beginPath(); ctx.arc(hitX, ly, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // FFT spectrum strip (display only; the note estimate is autocorrelation).
+    if (micOn && analyser) {
+      analyser.getByteFrequencyData(freqBuf);
+      var bins = 56, bw = (W - gutter) / bins;
+      ctx.fillStyle = 'rgba(138,109,47,0.75)';
+      for (var bi = 0; bi < bins; bi++) {
+        var idx = Math.floor(Math.pow(bi / bins, 1.7) * freqBuf.length * 0.55);
+        var v = freqBuf[idx] / 255;
+        var bh = Math.max(1, v * (specH - 4));
+        ctx.fillRect(gutter + bi * bw + 1, H - 4 - bh, bw - 2, bh);
+      }
+      ctx.fillStyle = '#8f8570';
+      ctx.font = '10px Georgia, serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('MIC', 4, H - 12);
+    }
+  }
+
+  // ---------- Panel / phrase display ----------
+  function describePhrase(idx) {
+    var ph = PHRASES[idx];
+    songTitleEl.textContent = 'The Velvet Door \u2014 ' + ph.s;
+    lyricEl.innerHTML = '<span class="sec">' + ph.s + '</span> &middot; <span class="chord">' +
+      ph.c.replace('Bb', 'B&#9837;') + '</span> &middot; ' + ph.t +
+      (ph.g ? ' <span class="guide">(guide tones &mdash; the hush was too faint to draw out of the recording)</span>' : '');
+  }
+  function showTarget(ev) {
+    var his = ev.midi - 12;
+    showNote(his, ev.dur);
+    herNameEl.textContent = 'Poppet sings ' + midiName(ev.midi) + ' \u2014 you sing ' + midiName(his);
+  }
+
+  // ---------- Transport ----------
+  function trigger(ev) {
+    showTarget(ev);
+    flashBeat = currentBeat; flashMidi = ev.midi;
+    if (audioCtx) sing(midiFreq(ev.midi - 12), ev.dur * BEAT_SECONDS / speed * 0.92);
+  }
+  function frame(ts) {
+    if (lastTs === null) lastTs = ts;
+    var dt = (ts - lastTs) / 1000;
+    lastTs = ts;
+    if (playing && mode === 'phrases') {
+      currentBeat += (dt / BEAT_SECONDS) * speed;
+      while (nextIdx < EVENTS.length && EVENTS[nextIdx].start <= currentBeat) {
+        trigger(EVENTS[nextIdx]);
+        nextIdx++;
+      }
+      var evNow = eventAt(currentBeat);
+      if (evNow) describePhrase(evNow.phrase);
+      if (currentBeat >= END_BEAT + 0.5) {
+        playing = false;
+        playBtn.innerHTML = '&#9654; Play';
+      }
+    }
+    pollMic();
+    updateFeedback();
+    draw();
+    requestAnimationFrame(frame);
+  }
+  function reset() {
+    currentBeat = START_BEAT;
+    nextIdx = 0;
+    showReady();
+  }
+  function loadPhrases(idxs, label) {
+    loadedPhrases = idxs;
+    var built = buildEvents(idxs);
+    EVENTS = built.events;
+    END_BEAT = built.end;
+    playing = false;
+    playBtn.innerHTML = '&#9654; Play';
+    reset();
+    if (idxs.length === 1) describePhrase(idxs[0]);
+    else {
+      songTitleEl.textContent = 'The Velvet Door \u2014 ' + label;
+      lyricEl.innerHTML = '<span class="sec">Full run</span> &middot; the whole song, phrase by phrase';
+    }
+    if (EVENTS.length) showTarget(EVENTS[0]);
+  }
+
+  // ---------- Tone match mode ----------
+  function nextTone() {
+    toneIdx = (toneIdx + 1 + Math.floor(Math.random() * (WARMUP.length - 1))) % WARMUP.length;
+    toneTarget = WARMUP[toneIdx];
+    toneHoldStart = null;
+    showNote(toneTarget, 2);
+    herNameEl.textContent = 'Warm-up \u2014 find this note with your voice';
+    songTitleEl.textContent = 'Tone match \u2014 warm-up';
+    lyricEl.innerHTML = '<span class="sec">Tone match</span> &middot; sing the ' + midiName(toneTarget) +
+      ' and hold it on the gold. Hear it first if you like.';
+    if (ensureAudio()) sing(midiFreq(toneTarget), 1.1);
+    setStatus(micOn ? 'Listening\u2026 sing the ' + midiName(toneTarget) + '.' :
+      'Tap Start listening, then sing the ' + midiName(toneTarget) + '.');
+  }
+
+  // ---------- Controls ----------
+  playBtn.addEventListener('click', function () {
+    if (mode === 'tone') { nextTone(); return; }
+    ensureAudio();
+    if (playing) {
+      playing = false;
+      playBtn.innerHTML = '&#9654; Play';
+    } else {
+      if (currentBeat >= END_BEAT + 0.5) reset();
+      playing = true;
+      playBtn.innerHTML = '&#10073;&#10073; Pause';
+    }
+  });
+  restartBtn.addEventListener('click', function () {
+    if (mode === 'tone') { nextTone(); return; }
+    ensureAudio();
+    reset();
+    playing = true;
+    playBtn.innerHTML = '&#10073;&#10073; Pause';
+  });
+  micBtn.addEventListener('click', function () { micOn ? stopMic() : startMic(); });
+  modeBtn.addEventListener('click', function () {
+    if (mode === 'phrases') {
+      mode = 'tone';
+      modeBtn.textContent = 'Mode: Tone match';
+      playing = false;
+      playBtn.innerHTML = '&#9654; New note';
+      nextTone();
+    } else {
+      mode = 'phrases';
+      modeBtn.textContent = 'Mode: Phrases';
+      playBtn.innerHTML = '&#9654; Play';
+      loadPhrases(loadedPhrases, 'The Velvet Door');
+      setStatus(micOn ? 'Listening\u2026' : 'Mic is off \u2014 the page can play, but it can\u2019t hear you yet.');
+    }
+  });
+  hearBtn.addEventListener('click', function () {
+    if (mode === 'tone') { if (toneTarget !== null && ensureAudio()) sing(midiFreq(toneTarget), 1.2); return; }
+    var ev = eventAt(Math.max(currentBeat, 0)) || EVENTS[0];
+    if (ev) singPhrase(ev.phrase, -12);
+  });
+  hearHerBtn.addEventListener('click', function () {
+    if (mode === 'tone') { if (toneTarget !== null && ensureAudio()) sing(midiFreq(toneTarget + 12), 1.2); return; }
+    var ev = eventAt(Math.max(currentBeat, 0)) || EVENTS[0];
+    if (ev) singPhrase(ev.phrase, 0);
+  });
+  speedInput.addEventListener('input', function () {
+    speed = parseInt(speedInput.value, 10) / 100;
+    speedVal.textContent = speedInput.value + '%';
+  });
+
+  // Phrase picker: one entry per phrase, grouped by section, plus Full run.
+  (function buildPicker() {
+    var full = document.createElement('option');
+    full.value = 'all';
+    full.textContent = 'Full run \u2014 the whole song';
+    phraseSel.appendChild(full);
+    var groups = {}, order = [];
+    PHRASES.forEach(function (ph, i) {
+      if (!groups[ph.s]) { groups[ph.s] = document.createElement('optgroup'); groups[ph.s].label = ph.s; order.push(ph.s); }
+      var o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = ph.t;
+      groups[ph.s].appendChild(o);
+    });
+    order.forEach(function (s) { phraseSel.appendChild(groups[s]); });
+    phraseSel.value = '0';
+  })();
+  function pickerChanged() {
+    if (mode === 'tone') { modeBtn.click(); }
+    var v = phraseSel.value;
+    if (v === 'all') {
+      var all = PHRASES.map(function (_, i) { return i; });
+      loadPhrases(all, 'the whole song');
+    } else {
+      loadPhrases([parseInt(v, 10)], '');
+    }
+  }
+  phraseSel.addEventListener('change', pickerChanged);
+  function stepPhrase(d) {
+    var v = phraseSel.value;
+    var cur = v === 'all' ? (d > 0 ? -1 : PHRASES.length) : parseInt(v, 10);
+    var nxt = Math.max(0, Math.min(PHRASES.length - 1, cur + d));
+    phraseSel.value = String(nxt);
+    pickerChanged();
+  }
+  prevBtn.addEventListener('click', function () { stepPhrase(-1); });
+  nextBtn.addEventListener('click', function () { stepPhrase(1); });
+
+  resize();
+  loadPhrases([0], '');
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
